@@ -139,3 +139,9 @@ def consume_guest_try(request: Request) -> bool:
     with connect() as con:
         cur = con.execute("INSERT OR IGNORE INTO guests (guest_hash) VALUES (?)", (_guest_hash(request),))
         return cur.rowcount == 1
+
+
+def release_guest_try(request: Request) -> None:
+    """Give the guest their free try back (used when processing failed)."""
+    with connect() as con:
+        con.execute("DELETE FROM guests WHERE guest_hash = ?", (_guest_hash(request),))

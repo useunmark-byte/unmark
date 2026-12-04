@@ -5,12 +5,12 @@ import shutil
 import tempfile
 from pathlib import Path
 
-from fastapi import FastAPI, File, HTTPException, UploadFile
+from fastapi import FastAPI, File, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from starlette.background import BackgroundTask
 
-from . import auth
+from . import auth, credits
 from .db import init_db
 
 MAX_BYTES = 20 * 1024 * 1024  # 20 MB per image
@@ -19,6 +19,7 @@ IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".webp"}
 app = FastAPI(title="Unmark API", version="0.1.0")
 init_db()
 app.include_router(auth.router)
+app.include_router(credits.router)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:8000", "http://127.0.0.1:8000", "http://localhost:5500"],
@@ -75,48 +76,48 @@ def scan(file: UploadFile = File(...)) -> dict:
         _cleanup(workdir)
 
 
-@app.post("/v1/visible")
-def visible(file: UploadFile = File(...)) -> FileResponse:
-    """Remove known visible AI marks and AI metadata. Returns the cleaned image."""
-    import remove_ai_watermarks as raiw
+def _charge(request: Request, kind: str, op: str) -> credits.Charge:
+    user = auth.current_user(request)
+    if user is None:
+        return credits.charge_guest(request)
+    return credits.charge_user(user["id"], kind, credits.COSTS[op])
 
+
+def _run(request: Request, file: UploadFile, op: str, work) -> FileResponse:
+    """Validate upload, charge, run work(src, out), refund on failure, return the file."""
     workdir = Path(tempfile.mkdtemp(prefix="unmark-"))
+    charge = None
     try:
         src = _save_upload(file, workdir)
+        charge = _charge(request, "img", op)
         out = workdir / f"clean{src.suffix}"
-        _, removed = raiw.remove_visible(src, out)
+        headers = work(src, out) or {}
     except HTTPException:
         _cleanup(workdir)
         raise
     except Exception:
+        if charge is not None:
+            charge.refund()
         _cleanup(workdir)
-        raise HTTPException(422, "Could not process this image.")
-    return FileResponse(
-        out,
-        filename=f"unmarked{src.suffix}",
-        headers={"X-Unmark-Removed": ",".join(removed) or "none"},
-        background=BackgroundTask(_cleanup, workdir),
-    )
+        raise HTTPException(422, "Could not process this image. You were not charged.") from None
+    return FileResponse(out, filename=f"unmarked{src.suffix}", headers=headers,
+                        background=BackgroundTask(_cleanup, workdir))
+
+
+@app.post("/v1/visible")
+def visible(request: Request, file: UploadFile = File(...)) -> FileResponse:
+    """Remove known visible AI marks and AI metadata. Returns the cleaned image."""
+    def work(src: Path, out: Path) -> dict:
+        import remove_ai_watermarks as raiw
+        _, removed = raiw.remove_visible(src, out)
+        return {"X-Unmark-Removed": ",".join(removed) or "none"}
+    return _run(request, file, "visible", work)
 
 
 @app.post("/v1/metadata")
-def metadata(file: UploadFile = File(...)) -> FileResponse:
+def metadata(request: Request, file: UploadFile = File(...)) -> FileResponse:
     """Strip AI provenance metadata (C2PA, EXIF, XMP, IPTC) without touching pixels."""
-    from remove_ai_watermarks.metadata import remove_ai_metadata
-
-    workdir = Path(tempfile.mkdtemp(prefix="unmark-"))
-    try:
-        src = _save_upload(file, workdir)
-        out = workdir / f"clean{src.suffix}"
+    def work(src: Path, out: Path) -> None:
+        from remove_ai_watermarks.metadata import remove_ai_metadata
         remove_ai_metadata(src, out)
-    except HTTPException:
-        _cleanup(workdir)
-        raise
-    except Exception:
-        _cleanup(workdir)
-        raise HTTPException(422, "Could not process this image.")
-    return FileResponse(
-        out,
-        filename=f"unmarked{src.suffix}",
-        background=BackgroundTask(_cleanup, workdir),
-    )
+    return _run(request, file, "metadata", work)

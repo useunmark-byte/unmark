@@ -22,6 +22,22 @@ CREATE TABLE IF NOT EXISTS sessions (
     user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
     expires_at TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS balances (
+    user_id INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    plan TEXT NOT NULL DEFAULT 'free',
+    plan_credits INTEGER NOT NULL DEFAULT 0,   -- monthly credits, reset each period
+    pack_credits INTEGER NOT NULL DEFAULT 0,   -- bought packs, do not reset
+    free_img INTEGER NOT NULL DEFAULT 0,       -- free-tier images used this period
+    free_vid INTEGER NOT NULL DEFAULT 0,       -- free-tier videos used this period
+    period TEXT NOT NULL                       -- 'YYYY-MM' (UTC) the counters belong to
+);
+CREATE TABLE IF NOT EXISTS credit_log (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL,
+    delta INTEGER NOT NULL,
+    reason TEXT NOT NULL,
+    created_at TEXT NOT NULL DEFAULT (datetime('now'))
+);
 CREATE TABLE IF NOT EXISTS guests (
     guest_hash TEXT PRIMARY KEY,
     used_at TEXT NOT NULL DEFAULT (datetime('now'))
