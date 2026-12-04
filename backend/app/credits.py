@@ -29,7 +29,7 @@ FREE_ALLOWANCE = {"img": ("free_img", 3), "vid": ("free_vid", 1)}
 FREE_VIDEO_SECONDS = 30
 
 # Credit cost per operation (matches the site's pricing table).
-COSTS = {"visible": 1, "metadata": 1, "video_metadata": 2, "audio_metadata": 1}
+COSTS = {"visible": 1, "metadata": 1, "video_metadata": 2, "audio_metadata": 1, "text_clean": 1}
 
 # Longest clip per plan (seconds), as on the pricing page.
 VIDEO_MAX_SECONDS = {"guest": 30, "free": FREE_VIDEO_SECONDS, "starter": 60, "pro": 180, "studio": 600}

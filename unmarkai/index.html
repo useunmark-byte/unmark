@@ -458,7 +458,7 @@ pre.code .k{color:#ffb3a3}
         <div class="up"><svg><use href="#i-upload"/></svg></div>
         <h2>Drop a file to clean it</h2>
         <button class="btn btn-primary btn-lg" id="pickBtn">Select file</button>
-        <p class="formats">JPG, PNG, WebP, HEIC, AVIF · MP4, MOV · WAV, MP3, FLAC · TXT, HTML</p>
+        <p class="formats">JPG, PNG, WebP · MP4, MOV, WebM · WAV, MP3, FLAC · TXT</p>
         <span class="allow" id="allowText"><b>1 free try</b> without an account</span>
         <p class="rights">Use Unmark only on files you created or have the right to edit. Uploads are deleted after 1 hour.</p>
       </div>
@@ -1287,7 +1287,7 @@ curl https://api.useunmark.com/v1/clean \
   picker.addEventListener("change",function(){var f=picker.files[0];picker.value="";if(f)process(pendingIdx,f)});
   function chooseFile(idx){pendingIdx=idx;picker.accept=MEDIA[mediaOf(idx)].accept;picker.click()}
   function comingSoon(t){
-    modal({tone:"coral",icon:"i-gem",title:t.n+" is coming soon",text:"Working now: identify and clean images, remove visible video watermarks, strip video and audio metadata. This one is still being connected.",
+    modal({tone:"coral",icon:"i-gem",title:t.n+" is coming soon",text:"Working now: identify and clean images, remove visible video watermarks, strip video and audio metadata, and identify and clean AI text. This one is still being connected.",
       actions:[{cls:"btn-primary",href:"#home",label:"Try an image tool"}]});
   }
   function paywall(r){
@@ -1335,9 +1335,45 @@ curl https://api.useunmark.com/v1/clean \
     modal({icon:"i-check",title:"Your file is ready",text:(r.removed&&r.removed!=="none"?"Removed: "+r.removed+". ":(vis?"No known visible mark was found, so the file is unchanged apart from its metadata. ":""))+(r.charged==="free"?"This used your free allowance. ":paid?paid.slice(3)+". ":"")+"The upload has already been deleted from our server.",actions:[{cls:"btn-primary",href:url,dl:"unmarked"+ext,label:"Download clean file"},{cls:"btn-ghost",href:"#home",label:"Close"}]});
   }
   function idx1(t){return TOOLS.indexOf(t)}
+  /* Text tools: paste box inside the modal */
+  function textTool(idx){
+    var t=TOOLS[idx],scanOnly=idx===18;
+    modal({icon:"i-text",title:t.n,text:scanOnly?"Paste text to check. Scans are free.":"Paste text to clean. Uses 1 credit.",actions:[]});
+    var box=document.createElement("textarea");box.rows=8;box.maxLength=100000;box.placeholder="Paste text here";
+    box.style.cssText="width:100%;margin-top:12px;padding:10px;border:1px solid var(--line);border-radius:8px;font:inherit;font-size:14px;resize:vertical";
+    $("#mText").appendChild(box);
+    var go=document.createElement("button");go.className="btn btn-primary btn-block";go.textContent=scanOnly?"Check text":"Clean text";
+    $("#mActions").appendChild(go);box.focus();
+    go.addEventListener("click",function(){
+      var txt=box.value;if(!txt.trim())return box.focus();
+      go.disabled=true;go.textContent="Working…";
+      api(scanOnly?"/v1/text/scan":"/v1/text/clean",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({text:txt})}).then(function(r){
+        go.disabled=false;go.textContent=scanOnly?"Check text":"Clean text";
+        if(r.status===402){closeModal();return paywall(r)}
+        if(!r.ok)return toast(errText(r));
+        var j=r.json;
+        if(scanOnly){
+          $("#mTitle").textContent=j.is_ai_generated||j.hidden_characters?"AI marks found":"No AI marks found";
+          $("#mText").textContent=(j.watermarks.length?"Found: "+j.watermarks.join("; ").replace(/_/g," ")+". ":"")+"Hidden characters: "+j.hidden_characters+".";
+          $("#mActions").innerHTML='<a class="btn btn-ghost btn-block" href="#home">Close</a>';
+        }else{
+          $("#mTitle").textContent="Your text is clean";
+          $("#mText").textContent=(j.hidden_characters_removed?j.hidden_characters_removed+" hidden characters removed. ":"No hidden characters found. ")+(j.removed.length?"Removed: "+j.removed.join("; ").replace(/_/g," ")+". ":"")+"1 credit used.";
+          box.value=j.text;box.readOnly=true;$("#mText").appendChild(box);
+          $("#mActions").innerHTML="";
+          var cp=document.createElement("button");cp.className="btn btn-primary btn-block";cp.textContent="Copy clean text";
+          cp.addEventListener("click",function(){try{navigator.clipboard.writeText(j.text);toast("Copied")}catch(e){box.select()}});
+          $("#mActions").appendChild(cp);
+          S.hist.unshift({n:"Clean AI Text",note:j.hidden_characters_removed+" hidden characters removed",at:new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})});S.hist=S.hist.slice(0,6);save();
+        }
+        refresh();
+      }).catch(function(){go.disabled=false;toast("Can't reach the Unmark server. Is it running?")});
+    });
+  }
   function run(t){
     var i=TOOLS.indexOf(t);
     if(t.t==="api"){location.hash="#developers";return}
+    if(i===18||i===19)return textTool(i);
     if(REAL[i]!==undefined)return chooseFile(i);
     comingSoon(t);
   }
@@ -1348,7 +1384,9 @@ curl https://api.useunmark.com/v1/clean \
   ["dragleave","drop"].forEach(function(ev){drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.remove("drag")})});
   drop.addEventListener("drop",function(e){
     var f=e.dataTransfer&&e.dataTransfer.files[0];if(!f)return;
-    if(/^image\//.test(f.type))process(1,f);else if(/^video\//.test(f.type))process(10,f);else if(/^audio\//.test(f.type))process(16,f);else comingSoon(TOOLS[19]);
+    if(/^image\//.test(f.type))process(1,f);else if(/^video\//.test(f.type))process(10,f);else if(/^audio\//.test(f.type))process(16,f);
+    else if(/^text\//.test(f.type)||/\.txt$/i.test(f.name)){textTool(19);f.text().then(function(t){var b=$("#mText textarea");if(b)b.value=t.slice(0,100000)})}
+    else toast("That file type isn't supported yet.");
   });
 
   /* Prices and checkout */

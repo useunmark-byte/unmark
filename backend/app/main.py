@@ -10,6 +10,7 @@ from pathlib import Path
 from fastapi import FastAPI, File, HTTPException, Request, UploadFile
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
+from pydantic import BaseModel, Field
 from starlette.background import BackgroundTask
 
 from . import apikeys, auth, credits, ratelimit
@@ -262,6 +263,53 @@ def audio_metadata(request: Request, file: UploadFile = File(...)) -> FileRespon
         return m.output, {"X-Unmark-Removed": ",".join(m.detected) or "none"}
     return _run(request, file, media="audio", kind="audio",
                 cost=lambda src, plan: credits.COSTS["audio_metadata"], work=work)
+
+
+# --- Text -----------------------------------------------------------------------
+
+MAX_TEXT_CHARS = 100_000
+
+
+class TextBody(BaseModel):
+    text: str = Field(min_length=1, max_length=MAX_TEXT_CHARS)
+
+
+@app.post("/v1/text/scan")
+def text_scan(body: TextBody, request: Request) -> dict:
+    """Find C2PA text wrappers, VSRMark, Unicode Tags and zero-width steganography. Free (daily scans)."""
+    import remove_ai_watermarks as raiw
+
+    user = _scan_guard(request)
+    credits.use_scan(request, user)
+    rep = raiw.identify_text(body.text)  # a str is always treated as text, never as a file path
+    return {
+        "is_ai_generated": rep.is_ai_generated,
+        "platform": rep.platform,
+        "confidence": rep.confidence,
+        "watermarks": list(rep.signals),
+        "hidden_characters": rep.stego_codepoint_count,
+        "caveats": list(rep.caveats),
+    }
+
+
+@app.post("/v1/text/clean")
+def text_clean(body: TextBody, request: Request) -> dict:
+    """Strip provenance wrappers and hidden characters. 1 credit (not in the free plan)."""
+    import remove_ai_watermarks as raiw
+
+    user = apikeys.resolve_user(request)
+    charge = _charge(request, user, "text", credits.COSTS["text_clean"])
+    try:
+        r = raiw.remove_text_metadata(body.text)
+    except Exception:
+        charge.refund()
+        raise HTTPException(422, "Could not process this text. You were not charged.") from None
+    return {
+        "text": r.cleaned_text,
+        "removed": list(r.removed_signals),
+        "hidden_characters_removed": r.removed_codepoints,
+        "charged": credits.COSTS["text_clean"],
+    }
 
 
 # The website itself (served last so API routes win). Same origin means cookies just work.
