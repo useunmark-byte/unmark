@@ -1,0 +1,11 @@
+# third-party tool clone (installed with pip instead)
+remove-ai-watermarks/
+# internal cost sheet
+*.xlsx
+# secrets and local files
+.env
+.env.*
+__pycache__/
+*.pyc
+.venv/
+node_modules/

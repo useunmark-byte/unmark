@@ -1,0 +1,1453 @@
+<title>Unmark</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Unmark removes AI watermarks, C2PA credentials and AI metadata from your own images, videos, audio and text. Free monthly allowance, Premium GPU tools, and an API for developers.">
+<link rel="canonical" href="https://useunmark.com/">
+<meta property="og:title" content="Unmark: remove AI watermarks from your own files">
+<meta property="og:description" content="Free watermark and metadata removal for images, video, audio and text. Premium adds GPU tools for invisible watermarks.">
+<meta property="og:url" content="https://useunmark.com/">
+<meta property="og:type" content="website">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: white tool-directory page. Left-set hero with an upload panel, filterable tool grid, ad slots that disappear on Premium, hash views for pricing, auth, account and developers. */
+:root{
+  /* Color wheel: deep teal primary (~172deg) with its complement, a warm coral (~12deg), used only for Premium and highlights. Neutrals carry a slight teal bias. */
+  --bg:#ffffff;
+  --surface:#f5f8f7;
+  --line:#e1e8e6;
+  --ink:#13211f;
+  --muted:#5b6b68;
+  --brand:#0d7a6a;
+  --brand-dark:#095c50;
+  --brand-tint:#e3f3f0;
+  --coral:#e2553a;
+  --coral-tint:#fdece8;
+  --amber:#b7791f;
+  --ad:#f1f3f2;
+  --font-display:"Bricolage Grotesque", "Segoe UI", system-ui, sans-serif;
+  --font-body:"Figtree", "Segoe UI", system-ui, sans-serif;
+  --font-mono:"JetBrains Mono", ui-monospace, Consolas, monospace;
+  --r:8px;
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:16px;line-height:1.55;-webkit-font-smoothing:antialiased}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:60;background:var(--bg)}
+a{color:inherit}
+h1,h2,h3{font-family:var(--font-display);line-height:1.12;text-wrap:balance;margin:0}
+p{margin:0}
+button{font:inherit;cursor:pointer}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px;border-radius:4px}
+.wrap{max-width:1180px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--brand)}
+
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border-radius:var(--r);border:1px solid transparent;padding:10px 18px;font-weight:600;font-size:15px;text-decoration:none;white-space:nowrap;transition:background .15s,border-color .15s}
+.btn-primary{background:var(--brand);color:#fff}
+.btn-primary:hover{background:var(--brand-dark)}
+.btn-ghost{background:transparent;border-color:var(--line);color:var(--ink)}
+.btn-ghost:hover{border-color:var(--ink)}
+.btn-premium{background:var(--coral);color:#fff}
+.btn-premium:hover{background:#c8442b}
+.btn-lg{padding:14px 24px;font-size:16px}
+.btn-block{width:100%}
+
+header.site{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;background:var(--bg);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;gap:28px;height:64px;position:relative}
+.logo{display:flex;align-items:center;gap:9px;text-decoration:none;font-family:var(--font-display);font-weight:800;font-size:22px;letter-spacing:-.02em}
+.logo svg{width:28px;height:28px;flex:none}
+.nav-links{display:flex;gap:22px;font-weight:600;font-size:15px}
+.nav-links a{text-decoration:none;color:var(--muted)}
+.nav-links a:hover,.nav-links a.on{color:var(--ink)}
+.nav-right{margin-left:auto;display:flex;align-items:center;gap:10px}
+.quota-chip{display:none;align-items:center;gap:6px;font-size:13px;font-weight:600;color:var(--muted);background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:5px 12px;text-decoration:none}
+.quota-chip b{color:var(--ink)}
+.avatar{width:34px;height:34px;border-radius:50%;background:var(--brand-tint);color:var(--brand-dark);display:none;align-items:center;justify-content:center;font-weight:700;text-decoration:none;border:0}
+.plan-free .avatar,.plan-premium .avatar{display:inline-flex}
+.plan-free .quota-chip{display:inline-flex}
+.plan-free .guest-only,.plan-premium .guest-only{display:none!important}
+.plan-guest .user-only{display:none!important}
+.plan-premium .free-only{display:none!important}
+.menu-btn{display:none;background:none;border:1px solid var(--line);border-radius:var(--r);padding:8px 10px;color:var(--ink)}
+@media (max-width:860px){
+  .nav{gap:12px}
+  .nav-links{display:none;position:absolute;left:0;right:0;top:64px;background:var(--bg);border-bottom:1px solid var(--line);flex-direction:column;gap:0;padding:8px max(16px,env(safe-area-inset-right,0px)) 12px max(16px,env(safe-area-inset-left,0px))}
+  .nav-links.open{display:flex}
+  .nav-links a{padding:10px 0}
+  .menu-btn{display:inline-flex}
+  .quota-chip{display:none!important}
+  .nav-right .btn-ghost.guest-only{display:none!important}
+  .nav-right .btn-premium{padding:8px 12px}
+}
+@media (max-width:420px){.nav-right .btn-premium .lbl{display:none}}
+
+.ad{background:var(--ad);border:1px dashed #c9d2cf;border-radius:6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;color:#7b8885;font-size:12px;text-align:center;padding:10px}
+.ad .ad-label{font-size:10px;letter-spacing:.1em;text-transform:uppercase;font-weight:700}
+.ad .ad-size{font-family:var(--font-mono)}
+.ad a{color:var(--coral);font-weight:600;text-decoration:none}
+.ad-leader{height:96px;max-width:748px;margin:0 auto}
+.ad-inline{grid-column:1/-1;height:110px}
+.ad-rect{height:270px}
+.ad-row{padding-block:20px}
+
+[data-view]{display:none}
+[data-view].active{display:block}
+
+.hero{padding-block:56px 40px;border-bottom:1px solid var(--line)}
+.hero-grid{display:grid;grid-template-columns:1.05fr .95fr;gap:48px;align-items:center}
+.hero-grid > *{min-width:0}
+.hero h1{font-size:clamp(34px,5vw,56px);font-weight:800;letter-spacing:-.03em;margin-top:12px}
+.hero h1 em{font-style:normal;color:var(--brand)}
+.hero .lede{margin-top:18px;font-size:18px;color:var(--muted);max-width:52ch}
+.hero-points ul{padding:0;margin:24px 0 0;display:grid;gap:10px;font-size:15px}
+.hero-points li{display:flex;gap:10px;align-items:flex-start;list-style:none}
+.hero-points svg{width:18px;height:18px;flex:none;margin-top:3px;color:var(--brand)}
+.drop{border:2px dashed #b9cbc6;border-radius:12px;background:var(--surface);padding:36px 28px;text-align:center;display:grid;gap:14px;justify-items:center}
+.drop.drag{border-color:var(--brand);background:var(--brand-tint)}
+.drop .up{width:52px;height:52px;border-radius:12px;background:var(--brand);color:#fff;display:flex;align-items:center;justify-content:center}
+.drop .up svg{width:26px;height:26px}
+.drop h2{font-size:22px;font-weight:700}
+.drop .formats{font-size:13px;color:var(--muted)}
+.drop .allow{font-size:13px;font-weight:600;background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:6px 14px}
+.drop .allow b{color:var(--brand-dark)}
+.drop .rights{font-size:12px;color:var(--muted);max-width:40ch}
+@media (max-width:900px){.hero-grid{grid-template-columns:1fr;gap:32px}}
+
+.tools{padding-block:48px 24px}
+.section-head{margin-bottom:24px}
+.section-head h2,.h2{font-size:clamp(26px,3vw,34px);font-weight:700;letter-spacing:-.02em}
+.section-head p{color:var(--muted);margin-top:6px;max-width:64ch}
+.filters{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:24px}
+.pill{border:1px solid var(--line);background:var(--bg);border-radius:999px;padding:7px 15px;font-weight:600;font-size:14px;color:var(--muted)}
+.pill:hover{color:var(--ink);border-color:#b9c4c1}
+.pill.on{background:var(--ink);border-color:var(--ink);color:#fff}
+.pill .p-dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--coral);margin-right:6px;vertical-align:1px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+@media (max-width:1080px){.grid{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (max-width:760px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:480px){.grid{grid-template-columns:1fr}}
+.tool{position:relative;text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:var(--r);padding:20px;display:flex;flex-direction:column;gap:10px;color:var(--ink);min-width:0;transition:border-color .15s,transform .15s}
+.tool:hover{border-color:var(--brand);transform:translateY(-2px)}
+.tool.premium:hover{border-color:var(--coral)}
+.tool .ico{width:40px;height:40px;border-radius:8px;display:flex;align-items:center;justify-content:center}
+.tool .ico svg{width:21px;height:21px}
+.k-image{background:#e3f3f0;color:#0d7a6a}
+.k-video{background:#e6eefb;color:#2b5fb4}
+.k-audio{background:#f3ebfa;color:#7a4bb0}
+.k-text{background:#fbf1dd;color:#9a6512}
+.k-detect{background:#eef1f0;color:#3c4a47}
+.k-dev{background:#e9ecef;color:#2d3a45}
+.k-coral{background:var(--coral-tint);color:var(--coral)}
+.tool h3{font-size:17px;font-weight:700;letter-spacing:-.01em}
+.tool p{font-size:14px;color:var(--muted)}
+.tool .meta{margin-top:auto;display:flex;flex-wrap:wrap;gap:6px;padding-top:4px}
+.badge{font-size:11px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;border-radius:4px;padding:3px 7px}
+.b-free{background:var(--brand-tint);color:var(--brand-dark)}
+.b-premium{background:var(--coral-tint);color:#b23d26;display:inline-flex;gap:4px;align-items:center}
+.b-premium svg{width:11px;height:11px}
+.b-count{background:var(--surface);color:var(--muted)}
+.b-dev{background:#e9ecef;color:#2d3a45}
+.tool .new{position:absolute;top:16px;right:16px;font-size:11px;font-weight:700;color:var(--coral);text-transform:uppercase;letter-spacing:.06em}
+.tool .lock{position:absolute;top:16px;right:16px;color:var(--coral)}
+.tool .lock svg{width:16px;height:16px}
+
+.plans-strip{padding-block:56px;background:var(--surface);border-block:1px solid var(--line)}
+.strip-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;margin-top:28px}
+@media (max-width:1000px){.strip-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.strip-grid{grid-template-columns:1fr}}
+.tier .amt{font-family:var(--font-display);font-size:28px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+.tier .amt small{font-family:var(--font-body);font-size:13px;font-weight:500;color:var(--muted)}
+.plan-premium .quota-chip{display:inline-flex}
+.paid-only{display:none!important}
+.plan-premium .paid-only{display:inline-flex!important}
+.biz{text-align:center;color:var(--muted);margin:-16px 0 48px;font-size:15px}
+.biz a{color:var(--brand-dark);font-weight:700}
+.muted-p{color:var(--muted);margin:-8px 0 16px}
+.cmp td.num{font-variant-numeric:tabular-nums;color:var(--ink);font-weight:600}
+.tier{background:var(--bg);border:1px solid var(--line);border-radius:var(--r);padding:24px;display:flex;flex-direction:column;gap:12px}
+.tier.hl{border:2px solid var(--coral)}
+.tier h3{font-size:20px}
+.tier .who{font-size:14px;color:var(--muted)}
+.tier ul,.price-card ul{list-style:none;margin:0;padding:0;display:grid;gap:8px;font-size:15px}
+.tier li,.price-card li{display:flex;gap:8px}
+.tier li svg,.price-card li svg{width:17px;height:17px;flex:none;margin-top:3px;color:var(--brand)}
+.tier li.no{color:var(--muted)}
+.tier li.no svg{color:#a9b4b1}
+.tier .btn{margin-top:auto}
+
+.how{padding-block:56px}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px;margin-top:28px}
+@media (max-width:760px){.steps{grid-template-columns:1fr}}
+.step{border-top:2px solid var(--ink);padding-top:16px;display:grid;gap:8px;align-content:start}
+.step .n{font-family:var(--font-mono);font-size:13px;color:var(--muted)}
+.step h3{font-size:19px}
+.step p{color:var(--muted);font-size:15px}
+
+.faq{padding-block:56px;border-top:1px solid var(--line)}
+.faq-grid{display:grid;grid-template-columns:.8fr 1.2fr;gap:40px}
+.faq-grid > *{min-width:0}
+@media (max-width:860px){.faq-grid{grid-template-columns:1fr}}
+details{border-bottom:1px solid var(--line);padding-block:16px}
+summary{font-weight:700;cursor:pointer;list-style:none;display:flex;justify-content:space-between;gap:12px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";font-family:var(--font-mono);color:var(--muted)}
+details[open] summary::after{content:"−"}
+details p{margin-top:10px;color:var(--muted);max-width:65ch}
+.side-ad{margin-top:24px}
+
+.resp{padding-block:40px;background:var(--surface);border-top:1px solid var(--line)}
+.resp-box{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:start}
+.resp-box svg{width:28px;height:28px;color:var(--brand)}
+.resp-box h2{font-size:22px}
+.resp-box p{color:var(--muted);margin-top:6px;max-width:80ch}
+
+footer{border-top:1px solid var(--line);padding-block:40px 32px;font-size:14px}
+.foot{display:grid;grid-template-columns:1.4fr repeat(4,1fr);gap:28px}
+@media (max-width:860px){.foot{grid-template-columns:1fr 1fr}}
+.foot h4{font-size:12px;letter-spacing:.08em;text-transform:uppercase;margin:0 0 10px;color:var(--muted)}
+.foot a{display:block;text-decoration:none;color:var(--ink);padding-block:3px}
+.foot a:hover{color:var(--brand)}
+.foot .logo{display:flex}
+.foot .about{color:var(--muted);margin-top:10px;max-width:34ch}
+.copy{margin-top:28px;padding-top:20px;border-top:1px solid var(--line);color:var(--muted);display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px}
+
+.page-head{padding-block:48px 24px;text-align:center}
+.page-head h1{font-size:clamp(32px,4.5vw,48px);font-weight:800;letter-spacing:-.03em;margin-top:10px}
+.page-head p{color:var(--muted);margin:12px auto 0;max-width:58ch;font-size:17px}
+.toggles{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin-top:24px}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:999px;padding:3px;background:var(--surface)}
+.seg button{border:0;background:transparent;border-radius:999px;padding:7px 16px;font-weight:600;font-size:14px;color:var(--muted)}
+.seg button.on{background:var(--bg);color:var(--ink);box-shadow:0 1px 2px rgba(19,33,31,.12)}
+.save{font-size:11px;font-weight:700;color:var(--coral);margin-left:4px}
+.draft-note{font-size:13px;color:var(--amber);background:#fdf6e9;border:1px solid #f1dfba;border-radius:6px;padding:8px 12px;display:inline-block;margin-top:16px}
+.price-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px;padding-block:24px 40px}
+@media (max-width:1000px){.price-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:560px){.price-grid{grid-template-columns:1fr}}
+.price-card{border:1px solid var(--line);border-radius:var(--r);padding:24px;display:flex;flex-direction:column;gap:14px;background:var(--bg);position:relative;min-width:0}
+.price-card.hl{border:2px solid var(--coral)}
+.price-card .tag-top{position:absolute;top:-12px;left:24px;background:var(--coral);color:#fff;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:4px 10px;border-radius:4px}
+.price-card h3{font-size:20px}
+.price-card ul{font-size:14px}
+.amount{font-family:var(--font-display);font-size:38px;font-weight:800;letter-spacing:-.02em;font-variant-numeric:tabular-nums;line-height:1.1}
+.amount small{font-family:var(--font-body);font-size:14px;font-weight:500;color:var(--muted);letter-spacing:0}
+.billed{font-size:13px;color:var(--muted);min-height:20px}
+.price-card .btn{margin-top:auto}
+.table-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:var(--r);margin-bottom:56px}
+.cmp{width:100%;border-collapse:collapse;font-size:14px;min-width:720px}
+.cmp th,.cmp td{padding:12px 16px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+.cmp thead th{background:var(--surface);font-family:var(--font-display);font-size:15px}
+.cmp tbody th{font-weight:600}
+.cmp td{color:var(--muted);font-variant-numeric:tabular-nums}
+.cmp td.yes{color:var(--brand-dark);font-weight:600}
+.cmp tr.group th{font-size:12px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding-top:20px}
+.credits{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:48px}
+@media (max-width:760px){.credits{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.credit{border:1px solid var(--line);border-radius:var(--r);padding:16px;display:grid;gap:4px;align-content:start}
+.credit b{font-family:var(--font-display);font-size:24px;font-variant-numeric:tabular-nums}
+.credit span{font-size:13px;color:var(--muted)}
+.sub-h{font-size:26px;margin-bottom:16px}
+
+.auth{padding-block:48px 64px}
+.auth-grid{display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:56px;align-items:start}
+@media (max-width:860px){.auth-grid{grid-template-columns:1fr}}
+.auth-card{border:1px solid var(--line);border-radius:12px;padding:32px;display:grid;gap:16px}
+@media (max-width:480px){.auth-card{padding:22px}}
+.auth-card h1{font-size:30px;font-weight:800;letter-spacing:-.02em}
+.auth-card .sub{color:var(--muted);font-size:15px}
+.oauth svg{width:18px;height:18px}
+.or{display:flex;align-items:center;gap:12px;color:var(--muted);font-size:13px}
+.or::before,.or::after{content:"";flex:1;height:1px;background:var(--line)}
+.field{display:grid;gap:6px}
+.field label{font-size:14px;font-weight:600}
+.field input{font:inherit;padding:11px 14px;border:1px solid #cdd7d4;border-radius:var(--r);background:var(--bg);color:var(--ink);width:100%}
+.field input:focus{outline:2px solid var(--brand);outline-offset:0;border-color:var(--brand)}
+.field .hint{font-size:12px;color:var(--muted)}
+.row-between{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;font-size:14px}
+.row-between a{color:var(--brand-dark);font-weight:600;text-decoration:none}
+.check{display:flex;gap:10px;font-size:13px;color:var(--muted);align-items:flex-start}
+.check input{margin-top:3px;accent-color:var(--brand)}
+.switch-link{font-size:14px;color:var(--muted);text-align:center}
+.switch-link a{color:var(--brand-dark);font-weight:700;text-decoration:none}
+.auth-side{display:grid;gap:20px;padding-top:12px}
+.auth-side h2{font-size:26px;letter-spacing:-.02em}
+.auth-side p{color:var(--muted)}
+.limit-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.limit{border:1px solid var(--line);border-radius:var(--r);padding:16px;display:grid;gap:2px}
+.limit b{font-family:var(--font-display);font-size:30px;font-variant-numeric:tabular-nums}
+.limit span{font-size:13px;color:var(--muted)}
+.limit.p{border-color:#f3c3b8;background:var(--coral-tint)}
+.limit.p b{color:#b23d26;font-size:20px;padding-block:6px}
+.form-error{font-size:13px;color:#b23d26;min-height:18px}
+
+.acct{padding-block:40px 64px}
+.acct h1{font-size:clamp(28px,4vw,40px);margin-top:8px;letter-spacing:-.02em}
+.acct-grid{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:28px;margin-top:24px}
+@media (max-width:900px){.acct-grid{grid-template-columns:1fr}}
+.stack{display:grid;gap:20px;align-content:start}
+.panel{border:1px solid var(--line);border-radius:var(--r);padding:24px;display:grid;gap:16px}
+.panel h2{font-size:20px}
+.plan-line{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px}
+.plan-name{display:flex;align-items:center;gap:10px;font-family:var(--font-display);font-size:24px;font-weight:800}
+.meters{display:grid;gap:18px}
+.meter-top{display:flex;justify-content:space-between;gap:12px;font-size:14px;font-weight:600;margin-bottom:6px;font-variant-numeric:tabular-nums}
+.meter-top span:last-child{color:var(--muted);font-weight:500}
+.bar{height:8px;border-radius:999px;background:var(--surface);border:1px solid var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--brand);border-radius:999px;transition:width .3s}
+.bar i.warn{background:var(--amber)}
+.bar i.full{background:var(--coral)}
+.reset{font-size:13px;color:var(--muted)}
+.keys{display:grid;gap:10px}
+.key{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;border:1px solid var(--line);border-radius:6px;padding:10px 14px;font-family:var(--font-mono);font-size:13px;overflow-wrap:anywhere}
+.key span{color:var(--muted);font-family:var(--font-body)}
+.empty{font-size:14px;color:var(--muted)}
+.history{width:100%;font-size:14px;border-collapse:collapse}
+.history td{padding:8px 0;border-bottom:1px solid var(--line)}
+
+.dev-hero{padding-block:48px 32px;border-bottom:1px solid var(--line)}
+.dev-grid{display:grid;grid-template-columns:1fr 1fr;gap:40px;align-items:center}
+.dev-grid > *{min-width:0}
+@media (max-width:900px){.dev-grid{grid-template-columns:1fr}}
+.dev-hero h1{font-size:clamp(32px,4.5vw,48px);font-weight:800;letter-spacing:-.03em;margin-top:10px}
+.dev-hero p{color:var(--muted);margin-top:14px;font-size:17px;max-width:52ch}
+.dev-hero .btns{display:flex;flex-wrap:wrap;gap:10px;margin-top:24px}
+pre.code{margin:0;background:#13211f;color:#d8e6e3;border-radius:10px;padding:20px;overflow-x:auto;font-family:var(--font-mono);font-size:13px;line-height:1.7}
+pre.code .c{color:#7d9590}
+pre.code .s{color:#8fd6c4}
+pre.code .k{color:#ffb3a3}
+.dev-features{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;padding-block:40px}
+@media (max-width:760px){.dev-features{grid-template-columns:1fr}}
+.dev-features h3{font-size:18px;margin-bottom:6px}
+.dev-features p{color:var(--muted);font-size:15px}
+.api-plans{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;padding-bottom:56px}
+@media (max-width:860px){.api-plans{grid-template-columns:1fr}}
+
+.modal-bg{position:fixed;inset:0;background:rgba(19,33,31,.45);z-index:80;display:flex;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.modal{background:var(--bg);border-radius:12px;max-width:440px;width:100%;padding:28px;display:grid;gap:14px;position:relative}
+.modal .m-ico{width:46px;height:46px;border-radius:10px;display:flex;align-items:center;justify-content:center}
+.modal .m-ico svg{width:24px;height:24px}
+.modal h2{font-size:24px;padding-right:24px}
+.modal p{color:var(--muted)}
+.modal .actions{display:grid;gap:8px;margin-top:6px}
+.modal .x{position:absolute;top:14px;right:14px;background:none;border:0;color:var(--muted);font-size:22px;line-height:1;padding:4px 8px}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:#fff;border-radius:8px;padding:12px 18px;font-size:14px;font-weight:600;z-index:90;width:max-content;max-width:calc(100% - 32px)}
+
+.mock{position:fixed;right:calc(16px + env(safe-area-inset-right,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:70;background:var(--bg);border:1px solid var(--line);border-radius:10px;box-shadow:0 6px 24px rgba(19,33,31,.14);padding:10px 12px;display:grid;gap:8px;font-size:12px}
+.mock .t{font-weight:700;color:var(--muted);letter-spacing:.06em;text-transform:uppercase;font-size:10px;display:flex;justify-content:space-between;gap:12px}
+.mock .t button{border:0;background:none;color:var(--brand-dark);font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;padding:0}
+.mock .body{display:grid;gap:8px}
+.mock .seg button{padding:5px 11px;font-size:12px}
+.mock.min .body{display:none}
+
+.legal{padding-block:40px 72px}
+.legal-grid{display:grid;grid-template-columns:220px minmax(0,1fr);gap:56px}
+.legal-nav{position:sticky;top:calc(84px + env(safe-area-inset-top,0px));align-self:start;display:grid;gap:4px}
+.legal-nav a{padding:8px 12px;border-radius:6px;text-decoration:none;color:var(--muted);font-weight:600;font-size:14px}
+.legal-nav a:hover{color:var(--ink)}
+.legal-nav a.on{background:var(--brand-tint);color:var(--brand-dark)}
+@media (max-width:860px){.legal-grid{grid-template-columns:1fr;gap:20px}.legal-nav{position:static;display:flex;flex-wrap:wrap}}
+.doc{max-width:72ch;min-width:0}
+.doc h1{font-size:clamp(30px,4vw,42px);font-weight:800;letter-spacing:-.02em}
+.doc .updated{color:var(--muted);font-size:14px;margin-top:8px}
+.doc .tmpl{margin-top:20px;font-size:14px;color:#7a5414;background:#fdf6e9;border:1px solid #f1dfba;border-radius:6px;padding:10px 14px}
+.doc h2{font-size:21px;margin:36px 0 10px}
+.doc p,.doc li{color:#2c3a38}
+.doc p + p{margin-top:12px}
+.doc ul{padding-left:20px;margin:10px 0 0;display:grid;gap:6px}
+.doc a{color:var(--brand-dark);font-weight:600}
+.doc .mail{font-family:var(--font-mono);font-size:14px;background:var(--surface);border:1px solid var(--line);border-radius:4px;padding:1px 6px;user-select:all;overflow-wrap:anywhere}
+.doc .table-wrap{margin:14px 0 0}
+.doc .cmp{min-width:560px}
+.two-col{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:14px}
+@media (max-width:640px){.two-col{grid-template-columns:1fr}}
+.two-col > div{border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.two-col h3{font-size:16px;margin-bottom:4px}
+.two-col .ok h3{color:var(--brand-dark)}
+.two-col .bad h3{color:#b23d26}
+.linkbtn{background:none;border:0;padding:3px 0;color:var(--ink);text-align:left;font-size:14px}
+.linkbtn:hover{color:var(--brand)}
+
+.consent{position:fixed;left:calc(16px + env(safe-area-inset-left,0px));bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:75;width:min(520px,calc(100% - 32px - env(safe-area-inset-left,0px) - env(safe-area-inset-right,0px)));background:var(--bg);border:1px solid var(--line);border-radius:12px;box-shadow:0 10px 32px rgba(19,33,31,.18);padding:20px;display:grid;gap:12px;max-height:calc(100% - 32px);overflow-y:auto}
+.consent h2{font-size:18px}
+.consent p{font-size:14px;color:var(--muted)}
+.consent p a{color:var(--brand-dark);font-weight:600}
+.consent .row{display:flex;flex-wrap:wrap;gap:8px}
+.consent .row .btn{padding:9px 14px;font-size:14px;flex:1 1 auto}
+.btn-outline{background:var(--bg);border-color:var(--brand);color:var(--brand-dark)}
+.btn-outline:hover{background:var(--brand-tint)}
+.opts{display:grid;gap:10px}
+.opt{display:flex;justify-content:space-between;gap:16px;align-items:flex-start;border-top:1px solid var(--line);padding-top:10px;font-size:14px}
+.opt b{display:block}
+.opt span{color:var(--muted);font-size:13px}
+.opt input{accent-color:var(--brand);width:18px;height:18px;flex:none;margin-top:2px}
+@media (max-width:760px){.consent-open .mock{display:none}}
+
+@media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+</style>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+    <symbol id="i-eraser" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m7 21-4.3-4.3a1 1 0 0 1 0-1.4l10-10a1 1 0 0 1 1.4 0l5.6 5.6a1 1 0 0 1 0 1.4L13 19"/><path d="M22 21H7"/><path d="m5 11 9 9"/></symbol>
+    <symbol id="i-tag" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12.6 2.6A2 2 0 0 0 11.2 2H4a2 2 0 0 0-2 2v7.2a2 2 0 0 0 .6 1.4l8.7 8.7a2.4 2.4 0 0 0 3.4 0l6.6-6.6a2.4 2.4 0 0 0 0-3.4z"/><circle cx="7.5" cy="7.5" r="1.2"/></symbol>
+    <symbol id="i-sparkle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v4M12 17v4M3 12h4M17 12h4M6.3 6.3l2.5 2.5M15.2 15.2l2.5 2.5M6.3 17.7l2.5-2.5M15.2 8.8l2.5-2.5"/></symbol>
+    <symbol id="i-layers" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m12 2 10 5-10 5L2 7z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></symbol>
+    <symbol id="i-brush" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.06 11.9 17 4a2.1 2.1 0 0 1 3 3l-7.9 7.94"/><path d="M7.07 14.94C5.4 14.94 4 16.3 4 18c0 1.3-1.3 2-2 2 1 1 2.4 2 4 2 2.2 0 4-1.8 4-4 0-1.7-1.3-3.06-2.93-3.06z"/></symbol>
+    <symbol id="i-chip" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="5" width="14" height="14" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M9 2v3M15 2v3M9 19v3M15 19v3M2 9h3M2 15h3M19 9h3M19 15h3"/></symbol>
+    <symbol id="i-scan" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7V5a2 2 0 0 1 2-2h2M17 3h2a2 2 0 0 1 2 2v2M21 17v2a2 2 0 0 1-2 2h-2M7 21H5a2 2 0 0 1-2-2v-2"/><path d="M7 12h10"/></symbol>
+    <symbol id="i-video" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="m22 8-6 4 6 4z"/></symbol>
+    <symbol id="i-film" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 3v18M17 3v18M3 8h4M3 16h4M17 8h4M17 16h4M3 12h18"/></symbol>
+    <symbol id="i-seal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="9" r="6"/><path d="m8.5 14-1.5 8 5-3 5 3-1.5-8"/></symbol>
+    <symbol id="i-wave" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M2 12h2M6 8v8M10 4v16M14 7v10M18 10v4M22 12h-2"/></symbol>
+    <symbol id="i-text" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7V5h16v2M9 19h6M12 5v14"/></symbol>
+    <symbol id="i-pen" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/></symbol>
+    <symbol id="i-folder" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.7-.9l-.8-1.2A2 2 0 0 0 7.9 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2z"/></symbol>
+    <symbol id="i-code" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 18 6-6-6-6M8 6l-6 6 6 6"/></symbol>
+    <symbol id="i-key" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="7.5" cy="15.5" r="5.5"/><path d="m21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3"/></symbol>
+    <symbol id="i-upload" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m17 8-5-5-5 5M12 3v12"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 12h12"/></symbol>
+    <symbol id="i-gem" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3h12l4 6-10 12L2 9z"/><path d="M2 9h20"/></symbol>
+    <symbol id="i-lock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></symbol>
+    <symbol id="i-shield" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></symbol>
+    <symbol id="logo" viewBox="0 0 28 28"><path d="M2 2h24v14.5L16.5 26H2z" fill="#0d7a6a"/><path d="M20 28 28 20v8z" fill="#e2553a"/><path d="M8.5 8.5v5.5a5 5 0 0 0 10 0V8.5" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round"/></symbol>
+    <symbol id="g-google" viewBox="0 0 24 24"><path fill="#4285F4" d="M22.5 12.3c0-.8-.1-1.5-.2-2.3H12v4.4h5.9a5 5 0 0 1-2.2 3.3v2.7h3.6c2-1.9 3.2-4.7 3.2-8.1z"/><path fill="#34A853" d="M12 23c3 0 5.5-1 7.3-2.7l-3.6-2.7c-1 .7-2.2 1.1-3.7 1.1-2.9 0-5.3-1.9-6.2-4.5H2.1v2.8A11 11 0 0 0 12 23z"/><path fill="#FBBC05" d="M5.8 14.2a6.6 6.6 0 0 1 0-4.3V7.1H2.1a11 11 0 0 0 0 9.9z"/><path fill="#EA4335" d="M12 5.4c1.6 0 3.1.6 4.2 1.7l3.2-3.2A11 11 0 0 0 2.1 7.1l3.7 2.8C6.7 7.3 9.1 5.4 12 5.4z"/></symbol>
+  </defs>
+</svg>
+
+<div class="plan-guest" id="app">
+<header class="site">
+  <div class="wrap nav">
+    <a class="logo" href="#home" aria-label="Unmark home"><svg><use href="#logo"/></svg>unmark</a>
+    <nav class="nav-links" id="navLinks" aria-label="Main">
+      <a href="#home" data-nav="home" data-jump="all">All tools</a>
+      <a href="#home" data-jump="image">Image</a>
+      <a href="#home" data-jump="video">Video</a>
+      <a href="#home" data-jump="audio">Audio</a>
+      <a href="#pricing" data-nav="pricing">Pricing</a>
+      <a href="#developers" data-nav="developers">API</a>
+    </nav>
+    <div class="nav-right">
+      <a class="quota-chip" href="#account"><b id="chipImg">5</b> images left this month</a>
+      <a class="btn btn-ghost guest-only" href="#login">Log in</a>
+      <a class="btn btn-primary guest-only" href="#signup">Sign up</a>
+      <a class="btn btn-premium free-only user-only" href="#pricing"><svg width="15" height="15"><use href="#i-gem"/></svg><span class="lbl">Upgrade</span></a>
+      <a class="avatar" href="#account" aria-label="Your account" id="avatar">A</a>
+      <button class="menu-btn" id="menuBtn" aria-label="Open menu" aria-expanded="false"><svg width="20" height="20"><use href="#i-menu"/></svg></button>
+    </div>
+  </div>
+</header>
+
+<!-- HOME -->
+<main data-view="home" class="active">
+  <section class="hero">
+    <div class="wrap hero-grid">
+      <div>
+        <span class="eyebrow">AI watermark &amp; metadata remover</span>
+        <h1>Remove AI watermarks from <em>your own</em> images, video, audio and text.</h1>
+        <p class="lede">Unmark finds visible AI logos, C2PA Content Credentials, hidden metadata and invisible watermarks like SynthID, then gives you back a clean file in the same format.</p>
+        <div class="hero-points"><ul>
+          <li><svg><use href="#i-check"/></svg><span>Free every month: 3 images and one 30-second video</span></li>
+          <li><svg><use href="#i-check"/></svg><span>SynthID removal from about $0.05 an image</span></li>
+          <li><svg><use href="#i-check"/></svg><span>Paid plans from $4.99 a month, with a 7-day money-back guarantee</span></li>
+        </ul></div>
+      </div>
+      <div class="drop" id="drop">
+        <div class="up"><svg><use href="#i-upload"/></svg></div>
+        <h2>Drop a file to clean it</h2>
+        <button class="btn btn-primary btn-lg" id="pickBtn">Select file</button>
+        <p class="formats">JPG, PNG, WebP, HEIC, AVIF · MP4, MOV · WAV, MP3, FLAC · TXT, HTML</p>
+        <span class="allow" id="allowText"><b>1 free try</b> without an account</span>
+        <p class="rights">Use Unmark only on files you created or have the right to edit. Uploads are deleted after 1 hour.</p>
+      </div>
+    </div>
+  </section>
+
+  <div class="wrap ad-row free-only"><div class="ad ad-leader"><span class="ad-label">Advertisement</span><span class="ad-size">Google AdSense · 728 × 90</span><a href="#pricing">Remove ads with any paid plan</a></div></div>
+
+  <section class="tools" id="tools">
+    <div class="wrap">
+      <div class="section-head">
+        <h2>Every tool in one place</h2>
+        <p>Each job costs credits, shown on its card. Free accounts get 3 images and one 30-second video a month on the CPU tools. SynthID and other invisible watermarks run on a GPU and need a paid plan.</p>
+      </div>
+      <div class="filters" aria-label="Filter tools">
+        <button class="pill on" data-f="all">All</button>
+        <button class="pill" data-f="image">Image</button>
+        <button class="pill" data-f="video">Video</button>
+        <button class="pill" data-f="audio">Audio</button>
+        <button class="pill" data-f="text">Text</button>
+        <button class="pill" data-f="detect">Identify</button>
+        <button class="pill" data-f="free">Free tier</button>
+        <button class="pill" data-f="premium"><span class="p-dot"></span>GPU tools</button>
+        <button class="pill" data-f="dev">Developers</button>
+      </div>
+      <div class="grid" id="grid"></div>
+    </div>
+  </section>
+
+  <section class="plans-strip">
+    <div class="wrap">
+      <span class="eyebrow">Plans</span>
+      <h2 class="h2" style="margin-top:8px">Start free. Pay only for the credits you need.</h2>
+      <div class="strip-grid">
+        <div class="tier">
+          <h3>Free</h3>
+          <div class="amt">$0</div>
+          <ul>
+            <li><svg><use href="#i-check"/></svg>3 images a month</li>
+            <li><svg><use href="#i-check"/></svg>1 video a month, up to 30 s</li>
+            <li><svg><use href="#i-check"/></svg>Visible marks and AI metadata</li>
+            <li class="no"><svg><use href="#i-minus"/></svg>No SynthID, shows ads</li>
+          </ul>
+          <a class="btn btn-ghost guest-only" href="#signup">Create free account</a>
+          <a class="btn btn-ghost user-only" href="#account">See my usage</a>
+        </div>
+        <div class="tier">
+          <h3>Starter</h3>
+          <div class="amt"><span data-amt="starter">$3.99</span><small> / month</small></div>
+          <ul>
+            <li><svg><use href="#i-check"/></svg>300 credits a month</li>
+            <li><svg><use href="#i-check"/></svg>About 100 SynthID images</li>
+            <li><svg><use href="#i-check"/></svg>Video clips up to 60 s</li>
+            <li><svg><use href="#i-check"/></svg>No ads</li>
+          </ul>
+          <a class="btn btn-ghost" href="#pricing">Choose Starter</a>
+        </div>
+        <div class="tier hl">
+          <h3>Pro</h3>
+          <div class="amt"><span data-amt="pro">$7.99</span><small> / month</small></div>
+          <ul>
+            <li><svg><use href="#i-check"/></svg>800 credits a month</li>
+            <li><svg><use href="#i-check"/></svg>About 266 SynthID images</li>
+            <li><svg><use href="#i-check"/></svg>Clips up to 3 min, batch processing</li>
+            <li><svg><use href="#i-check"/></svg>Priority queue</li>
+          </ul>
+          <a class="btn btn-premium" href="#pricing">Choose Pro</a>
+        </div>
+        <div class="tier">
+          <h3>Studio</h3>
+          <div class="amt"><span data-amt="studio">$15.99</span><small> / month</small></div>
+          <ul>
+            <li><svg><use href="#i-check"/></svg>2,000 credits a month</li>
+            <li><svg><use href="#i-check"/></svg>About 666 SynthID images</li>
+            <li><svg><use href="#i-check"/></svg>Clips up to 10 min</li>
+            <li><svg><use href="#i-check"/></svg>API access and batch</li>
+          </ul>
+          <a class="btn btn-ghost" href="#pricing">Choose Studio</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="how">
+    <div class="wrap">
+      <span class="eyebrow">How it works</span>
+      <h2 class="h2" style="margin-top:8px">Upload, choose, download</h2>
+      <div class="steps">
+        <div class="step"><span class="n">Step 1</span><h3>Upload and scan</h3><p>Unmark reads the file and lists every AI mark it finds: visible logos, C2PA credentials, EXIF and XMP tags, and known invisible watermarks. Scans are free.</p></div>
+        <div class="step"><span class="n">Step 2</span><h3>Pick what to remove</h3><p>Remove one mark or all of them. Unmark shows the credit cost before you start, so there are no surprises.</p></div>
+        <div class="step"><span class="n">Step 3</span><h3>Download the clean file</h3><p>You get the same size and format back. We delete the upload and the result from our servers after 1 hour.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="faq">
+    <div class="wrap faq-grid">
+      <div>
+        <span class="eyebrow">FAQ</span>
+        <h2 class="h2" style="margin-top:8px">Questions about credits and plans</h2>
+        <div class="ad ad-rect side-ad free-only"><span class="ad-label">Advertisement</span><span class="ad-size">300 × 250</span></div>
+      </div>
+      <div>
+        <details open><summary>Can I use Unmark without an account?</summary><p>Yes, once. A guest can clean one image or video and run 3 scans a day. After that, create a free account to keep going.</p></details>
+        <details><summary>What does the free account include?</summary><p>Each month you get 3 images and 1 video of up to 30 seconds on the CPU tools (visible watermarks and AI metadata), plus 10 scans a day. It resets on the 1st of every month.</p></details>
+        <details><summary>How do credits work?</summary><p>Paid plans come with monthly credits that any tool can use. A visible watermark costs 1 credit, a SynthID image 3 credits, and invisible video 10 credits a second. Unused monthly credits reset at renewal. Credit packs top you up and last 12 months.</p></details>
+        <details><summary>Why does SynthID cost more than a visible watermark?</summary><p>Removing an invisible watermark means regenerating the file with an AI model on an NVIDIA GPU. A visible mark only needs a quick CPU pass.</p></details>
+        <details><summary>Can I get my money back?</summary><p>Yes. If you ask within 7 days of your first payment and have used less than a third of that month's credits, we refund you in full.</p></details>
+        <details><summary>Does removing a watermark make content human-made?</summary><p>No. It changes your copy only. The generator may still keep a record, and some laws and platforms require you to disclose AI content. Check the rules where you publish.</p></details>
+        <details><summary>Is there an API?</summary><p>Yes. Every account gets a test key with 50 calls. Live API keys come with Studio and use the same credits as the website.</p></details>
+      </div>
+    </div>
+  </section>
+
+  <section class="resp">
+    <div class="wrap resp-box">
+      <svg><use href="#i-shield"/></svg>
+      <div>
+        <h2>Responsible use</h2>
+        <p>Unmark is for files you generated or own: fixing a false AI label, removing account IDs from your own metadata, or testing watermark robustness. We don't remove stock-photo or marketplace watermarks, and we don't support fraud, impersonation or hiding a disclosure the law requires. <a href="#responsible-use" style="color:var(--brand-dark);font-weight:600">Read the full policy</a></p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<!-- PRICING -->
+<main data-view="pricing">
+  <div class="wrap">
+    <div class="page-head">
+      <span class="eyebrow">Pricing</span>
+      <h1>Pay for the files you clean</h1>
+      <p>Every tool runs on credits. SynthID removal costs 3 credits an image, so Starter cleans about 100 images a month.</p>
+      <div class="toggles">
+        <div class="seg" id="billSeg"><button class="on" data-b="year">Yearly <span class="save">−20%</span></button><button data-b="month">Monthly</button></div>
+      </div>
+      <p style="font-size:14px;margin-top:14px">Pay by card, Apple Pay, Google Pay or PayPal. Paddle handles checkout and sales tax. 7-day money-back on every plan.</p>
+      <span class="draft-note">Draft prices. Invisible-video credits will be confirmed after GPU testing.</span>
+    </div>
+
+    <div class="price-grid">
+      <div class="price-card">
+        <h3>Free</h3>
+        <div class="amount">$0</div>
+        <div class="billed">With a free account</div>
+        <ul>
+          <li><svg><use href="#i-check"/></svg>3 images a month</li>
+          <li><svg><use href="#i-check"/></svg>1 video a month, up to 30 s</li>
+          <li><svg><use href="#i-check"/></svg>Visible watermarks and AI metadata</li>
+          <li><svg><use href="#i-check"/></svg>10 scans a day</li>
+          <li><svg><use href="#i-check"/></svg>API test key, 50 calls</li>
+        </ul>
+        <a class="btn btn-ghost guest-only" href="#signup">Create free account</a>
+        <a class="btn btn-ghost user-only" href="#account">Your plan</a>
+      </div>
+      <div class="price-card">
+        <h3>Starter</h3>
+        <div class="amount"><span data-amt="starter">$3.99</span><small> / month</small></div>
+        <div class="billed" data-bill="starter">$47.88 billed yearly</div>
+        <ul>
+          <li><svg><use href="#i-check"/></svg>300 credits a month</li>
+          <li><svg><use href="#i-check"/></svg>About 100 SynthID images, or 30 s of invisible video</li>
+          <li><svg><use href="#i-check"/></svg>Every tool, including GPU</li>
+          <li><svg><use href="#i-check"/></svg>Video clips up to 60 s</li>
+          <li><svg><use href="#i-check"/></svg>No ads</li>
+        </ul>
+        <button class="btn btn-ghost" data-action="buy" data-plan="starter">Choose Starter</button>
+      </div>
+      <div class="price-card hl">
+        <span class="tag-top">Most popular</span>
+        <h3>Pro</h3>
+        <div class="amount"><span data-amt="pro">$7.99</span><small> / month</small></div>
+        <div class="billed" data-bill="pro">$95.88 billed yearly</div>
+        <ul>
+          <li><svg><use href="#i-check"/></svg>800 credits a month</li>
+          <li><svg><use href="#i-check"/></svg>About 266 SynthID images, or 80 s of invisible video</li>
+          <li><svg><use href="#i-check"/></svg>Video clips up to 3 min</li>
+          <li><svg><use href="#i-check"/></svg>Batch processing</li>
+          <li><svg><use href="#i-check"/></svg>Priority queue, no ads</li>
+        </ul>
+        <button class="btn btn-premium" data-action="buy" data-plan="pro">Choose Pro</button>
+      </div>
+      <div class="price-card">
+        <h3>Studio</h3>
+        <div class="amount"><span data-amt="studio">$15.99</span><small> / month</small></div>
+        <div class="billed" data-bill="studio">$191.88 billed yearly</div>
+        <ul>
+          <li><svg><use href="#i-check"/></svg>2,000 credits a month</li>
+          <li><svg><use href="#i-check"/></svg>About 666 SynthID images</li>
+          <li><svg><use href="#i-check"/></svg>Invisible video up to 120 s a month</li>
+          <li><svg><use href="#i-check"/></svg>Video clips up to 10 min</li>
+          <li><svg><use href="#i-check"/></svg>Live API keys and batch, no ads</li>
+        </ul>
+        <button class="btn btn-ghost" data-action="buy" data-plan="studio">Choose Studio</button>
+      </div>
+    </div>
+    <p class="biz">Need more than 2,000 credits, team seats or an invoice? <a href="#developers">Business plans are custom.</a></p>
+
+    <h2 class="sub-h">Credit packs</h2>
+    <p class="muted-p">Top up any paid plan when you run low. Pack credits last 12 months.</p>
+    <div class="api-plans">
+      <div class="price-card">
+        <h3>200 credits</h3>
+        <div class="amount">$4.99</div>
+        <div class="billed">About 66 SynthID images</div>
+        <button class="btn btn-ghost" data-action="pack" data-pack="200">Buy 200 credits</button>
+      </div>
+      <div class="price-card hl">
+        <h3>1,000 credits</h3>
+        <div class="amount">$19.99</div>
+        <div class="billed">About 333 SynthID images</div>
+        <button class="btn btn-premium" data-action="pack" data-pack="1000">Buy 1,000 credits</button>
+      </div>
+      <div class="price-card">
+        <h3>5,000 credits</h3>
+        <div class="amount">$79.99</div>
+        <div class="billed">About 1,666 SynthID images</div>
+        <button class="btn btn-ghost" data-action="pack" data-pack="5000">Buy 5,000 credits</button>
+      </div>
+    </div>
+
+    <h2 class="sub-h">What each tool costs</h2>
+    <div class="table-wrap">
+      <table class="cmp">
+        <thead><tr><th>Tool</th><th>Credits</th><th>On the free account</th></tr></thead>
+        <tbody>
+          <tr><th>Scan or identify any file</th><td class="num">Free</td><td>10 a day</td></tr>
+          <tr><th>Visible watermark (image)</th><td class="num">1</td><td>Uses 1 of your 3 images</td></tr>
+          <tr><th>AI metadata and C2PA (image)</th><td class="num">1</td><td>Uses 1 of your 3 images</td></tr>
+          <tr><th>Erase region (image)</th><td class="num">2</td><td>Uses 1 of your 3 images</td></tr>
+          <tr><th>SynthID and invisible watermarks (image)</th><td class="num">3</td><td>Paid plans</td></tr>
+          <tr><th>Remove all watermarks (image)</th><td class="num">4, +1 with text restoration</td><td>Paid plans</td></tr>
+          <tr><th>Visible watermark (video)</th><td class="num">1 per 2 seconds</td><td>Your 1 video, up to 30 s</td></tr>
+          <tr><th>AI metadata (video)</th><td class="num">2 per file</td><td>Your 1 video</td></tr>
+          <tr><th>Invisible watermark (video)</th><td class="num">10 per second</td><td>Paid plans</td></tr>
+          <tr><th>VideoSeal and PixelSeal check</th><td class="num">3</td><td>Paid plans</td></tr>
+          <tr><th>Audio metadata</th><td class="num">1 per file</td><td>Paid plans</td></tr>
+          <tr><th>Audio watermark</th><td class="num">2 per minute</td><td>Paid plans</td></tr>
+          <tr><th>Clean AI text</th><td class="num">1 per 5,000 words</td><td>Paid plans</td></tr>
+          <tr><th>Rewrite AI text</th><td class="num">3 per 2,000 words</td><td>Paid plans</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h2 class="sub-h">Compare plans</h2>
+    <div class="table-wrap">
+      <table class="cmp">
+        <thead><tr><th>Feature</th><th>Free</th><th>Starter</th><th>Pro</th><th>Studio</th></tr></thead>
+        <tbody>
+          <tr class="group"><th colspan="5">Price</th></tr>
+          <tr><th>Monthly billing</th><td>$0</td><td>$4.99</td><td>$9.99</td><td>$19.99</td></tr>
+          <tr><th>Yearly billing, per month</th><td>$0</td><td>$3.99</td><td>$7.99</td><td>$15.99</td></tr>
+          <tr class="group"><th colspan="5">Every month</th></tr>
+          <tr><th>Credits</th><td>—</td><td>300</td><td>800</td><td>2,000</td></tr>
+          <tr><th>SynthID images (about)</th><td>—</td><td>100</td><td>266</td><td>666</td></tr>
+          <tr><th>Free images and video</th><td class="yes">3 images + 1 video</td><td>—</td><td>—</td><td>—</td></tr>
+          <tr><th>Invisible video</th><td>—</td><td>Up to 30 s</td><td>Up to 80 s</td><td>Up to 120 s</td></tr>
+          <tr><th>Unused credits</th><td>—</td><td>Reset at renewal</td><td>Reset at renewal</td><td>Reset at renewal</td></tr>
+          <tr class="group"><th colspan="5">Features</th></tr>
+          <tr><th>Longest video clip</th><td>30 s</td><td>60 s</td><td>3 min</td><td>10 min</td></tr>
+          <tr><th>GPU tools (SynthID, invisible video, text rewrite)</th><td>—</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td></tr>
+          <tr><th>Audio and text tools</th><td>—</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td></tr>
+          <tr><th>Batch processing</th><td>—</td><td>—</td><td class="yes">Yes</td><td class="yes">Yes</td></tr>
+          <tr><th>API</th><td>Test key, 50 calls</td><td>Test key</td><td>Test key</td><td class="yes">Live keys</td></tr>
+          <tr><th>Ads</th><td>Shown</td><td class="yes">None</td><td class="yes">None</td><td class="yes">None</td></tr>
+          <tr><th>Money-back</th><td>—</td><td>7 days</td><td>7 days</td><td>7 days</td></tr>
+          <tr><th>Support</th><td>Help center</td><td>Email</td><td>Priority email</td><td>Priority email</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</main>
+
+<!-- LOGIN -->
+<main data-view="login">
+  <div class="wrap auth">
+    <div class="auth-grid">
+      <form class="auth-card" id="loginForm" novalidate>
+        <h1>Log in</h1>
+        <p class="sub">Welcome back. Your credits and free files are waiting.</p>
+        <button type="button" class="btn btn-ghost oauth" data-oauth="1"><svg><use href="#g-google"/></svg>Continue with Google</button>
+        <div class="or">or with email</div>
+        <div class="field"><label for="liEmail">Email</label><input id="liEmail" type="email" autocomplete="email" placeholder="you@example.com"></div>
+        <div class="field"><label for="liPass">Password</label><input id="liPass" type="password" autocomplete="current-password" placeholder="Your password"></div>
+        <div class="row-between"><label class="check" style="font-size:14px"><input type="checkbox" id="liRemember" checked>Keep me logged in</label><a href="#login" id="forgot">Forgot password?</a></div>
+        <p class="form-error" id="liErr" role="alert"></p>
+        <button class="btn btn-primary btn-lg btn-block" type="submit">Log in</button>
+        <p class="switch-link">New to Unmark? <a href="#signup">Create a free account</a></p>
+      </form>
+      <div class="auth-side">
+        <h2>Your account keeps your balance</h2>
+        <p>Free files and credits are counted per account, so logging in on another device keeps the same balance.</p>
+        <div class="limit-list">
+          <div class="limit"><b>3</b><span>free images a month</span></div>
+          <div class="limit"><b>30 s</b><span>free video a month</span></div>
+          <div class="limit"><b>300+</b><span>credits on paid plans</span></div>
+          <div class="limit p"><b>SynthID</b><span>from $3.99 a month</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- SIGNUP -->
+<main data-view="signup">
+  <div class="wrap auth">
+    <div class="auth-grid">
+      <form class="auth-card" id="signupForm" novalidate>
+        <h1>Create your free account</h1>
+        <p class="sub">Get 3 images and one 30-second video every month. No card needed.</p>
+        <button type="button" class="btn btn-ghost oauth" data-oauth="1"><svg><use href="#g-google"/></svg>Sign up with Google</button>
+        <div class="or">or with email</div>
+        <div class="field"><label for="suName">Name</label><input id="suName" type="text" autocomplete="name" placeholder="Your name"></div>
+        <div class="field"><label for="suEmail">Email</label><input id="suEmail" type="email" autocomplete="email" placeholder="you@example.com"><span class="hint">We send a link to confirm it. One free account per person.</span></div>
+        <div class="field"><label for="suPass">Password</label><input id="suPass" type="password" autocomplete="new-password" placeholder="At least 8 characters"></div>
+        <label class="check"><input type="checkbox" id="suTerms"><span>I agree to the <a href="#terms" style="color:var(--brand-dark);font-weight:600">Terms</a> and <a href="#responsible-use" style="color:var(--brand-dark);font-weight:600">Responsible use policy</a>, and I've read the <a href="#privacy" style="color:var(--brand-dark);font-weight:600">Privacy policy</a>. I will only upload files I created or have the right to edit.</span></label>
+        <p class="form-error" id="suErr" role="alert"></p>
+        <button class="btn btn-primary btn-lg btn-block" type="submit">Create account</button>
+        <p class="switch-link">Already have an account? <a href="#login">Log in</a></p>
+      </form>
+      <div class="auth-side">
+        <h2>What you get for free</h2>
+        <p>Your free files reset on the 1st of every month. Need SynthID removal or more files? Paid plans start at $4.99.</p>
+        <div class="limit-list">
+          <div class="limit"><b>3</b><span>images a month</span></div>
+          <div class="limit"><b>1</b><span>video a month, up to 30 s</span></div>
+          <div class="limit"><b>10</b><span>scans a day</span></div>
+          <div class="limit"><b>50</b><span>API test calls</span></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- ACCOUNT -->
+<main data-view="account">
+  <div class="wrap acct">
+    <span class="eyebrow">Account</span>
+    <h1 id="hello">Your account</h1>
+    <div class="acct-grid">
+      <div class="stack">
+        <div class="panel">
+          <div class="plan-line">
+            <div class="plan-name" id="planName">Free plan</div>
+            <a class="btn btn-premium free-only" href="#pricing"><svg width="15" height="15"><use href="#i-gem"/></svg>Upgrade</a>
+            <a class="btn btn-ghost paid-only" href="#pricing">Change plan or buy credits</a>
+          </div>
+          <div class="meters" id="meters"></div>
+          <p class="reset" id="resetText"></p>
+        </div>
+        <div class="panel">
+          <h2>API keys</h2>
+          <p class="empty" id="keyNote"></p>
+          <div class="keys" id="keys"></div>
+          <div><button class="btn btn-ghost" id="newKey">Create test key</button></div>
+        </div>
+        <div class="panel">
+          <h2>Recent files</h2>
+          <table class="history"><tbody id="history"></tbody></table>
+        </div>
+      </div>
+      <aside class="stack">
+        <div class="panel">
+          <h2>Profile</h2>
+          <div style="font-size:14px;overflow-wrap:anywhere"><div style="font-weight:600" id="pName">Alex</div><div style="color:var(--muted)" id="pEmail">alex@example.com</div></div>
+          <button class="btn btn-ghost" id="logout">Log out</button>
+        </div>
+        <div class="ad ad-rect free-only"><span class="ad-label">Advertisement</span><span class="ad-size">300 × 250</span><a href="#pricing">Remove ads with any paid plan</a></div>
+      </aside>
+    </div>
+  </div>
+</main>
+
+<!-- DEVELOPERS -->
+<main data-view="developers">
+  <section class="dev-hero">
+    <div class="wrap dev-grid">
+      <div>
+        <span class="eyebrow">Unmark API</span>
+        <h1>Clean AI watermarks from your own app</h1>
+        <p>One REST endpoint for every tool on the site. Send a file, choose the operations, and get the clean file and a JSON report back. API calls use the same credits as the website.</p>
+        <div class="btns">
+          <a class="btn btn-primary btn-lg" href="#signup" id="devCta">Get a test key</a>
+          <a class="btn btn-ghost btn-lg" href="#pricing">Compare plans</a>
+        </div>
+      </div>
+      <pre class="code"><span class="c"># Remove SynthID and AI metadata</span>
+curl https://api.useunmark.com/v1/clean \
+  -H <span class="s">"Authorization: Bearer $UNMARK_KEY"</span> \
+  -F <span class="s">"file=@photo.png"</span> \
+  -F <span class="s">"ops=invisible,metadata"</span>
+
+<span class="c"># Response</span>
+{
+  <span class="k">"status"</span>: <span class="s">"done"</span>,
+  <span class="k">"removed"</span>: [<span class="s">"synthid"</span>, <span class="s">"c2pa"</span>],
+  <span class="k">"credits_used"</span>: 4,
+  <span class="k">"credits_left"</span>: 1996,
+  <span class="k">"download_url"</span>: <span class="s">"https://files.useunmark.com/r/…"</span>
+}</pre>
+    </div>
+  </section>
+  <div class="wrap">
+    <div class="dev-features">
+      <div><h3>Every tool, one endpoint</h3><p>Identify, visible marks, metadata, invisible watermarks, video, audio and text. Pass the operations you want.</p></div>
+      <div><h3>Batch and webhooks</h3><p>Send up to 100 files in one job and get a webhook when they finish. Long videos run as background jobs.</p></div>
+      <div><h3>MCP for AI agents</h3><p>Connect Claude, Cursor or any MCP client with your API key and let agents clean files for you.</p></div>
+    </div>
+    <h2 class="sub-h">API pricing</h2>
+    <div class="api-plans">
+      <div class="price-card">
+        <h3>Test key</h3>
+        <div class="amount">$0</div>
+        <div class="billed">50 calls, once, on any account</div>
+        <ul><li><svg><use href="#i-check"/></svg>CPU operations</li><li><svg><use href="#i-check"/></svg>10 requests a minute</li></ul>
+      </div>
+      <div class="price-card hl">
+        <h3>Studio</h3>
+        <div class="amount"><span data-amt="studio">$15.99</span><small> / month</small></div>
+        <div class="billed">2,000 credits a month, shared with the website</div>
+        <ul><li><svg><use href="#i-check"/></svg>Live API keys, every operation including GPU</li><li><svg><use href="#i-check"/></svg>60 requests a minute</li><li><svg><use href="#i-check"/></svg>Top up with credit packs from $4.99</li></ul>
+        <button class="btn btn-premium" data-action="buy" data-plan="studio">Choose Studio</button>
+      </div>
+      <div class="price-card">
+        <h3>Volume</h3>
+        <div class="amount">Custom</div>
+        <div class="billed">From 50,000 credits a month</div>
+        <ul><li><svg><use href="#i-check"/></svg>Reserved GPU capacity</li><li><svg><use href="#i-check"/></svg>Uptime agreement and invoices</li></ul>
+        <a class="btn btn-ghost" href="#developers">Contact sales</a>
+      </div>
+    </div>
+  </div>
+</main>
+
+<!-- PRIVACY -->
+<main data-view="privacy">
+  <div class="wrap legal"><div class="legal-grid">
+    <nav class="legal-nav" data-legalnav aria-label="Legal pages"></nav>
+    <article class="doc">
+      <h1>Privacy policy</h1>
+      <p class="updated">Last updated 29 November 2026</p>
+      <p class="tmpl">Draft template. Replace the bracketed details and have a lawyer check it before launch.</p>
+
+      <h2>Who we are</h2>
+      <p>Unmark (useunmark.com) is run by [legal name of owner or company], [address], Nepal. We are responsible for the personal data described here. Questions go to <span class="mail">privacy@useunmark.com</span>.</p>
+
+      <h2>What we collect</h2>
+      <ul>
+        <li><b>Account details:</b> your name, email address and a scrambled (hashed) copy of your password. If you sign in with Google, we get your name, email and profile picture from Google.</li>
+        <li><b>Files you upload:</b> the images, videos, audio and text you send us, and the cleaned results.</li>
+        <li><b>Usage:</b> how many files you process each month, which tools you use, your GPU credit balance and API calls.</li>
+        <li><b>Payments:</b> your plan, invoices and payment status. Paddle handles card, Apple Pay, Google Pay and PayPal details; we never see or store your full card number.</li>
+        <li><b>Device and log data:</b> IP address, browser type, pages visited and error logs. We use the IP address to enforce the guest limit and stop abuse.</li>
+        <li><b>Cookies:</b> see the <a href="#cookies">Cookie policy</a>.</li>
+      </ul>
+
+      <h2>How we use your files</h2>
+      <p>We use your files only to run the tool you chose. Uploads and results are deleted automatically 1 hour after processing. We don't look at your files, sell them or use them to train AI models. Premium GPU jobs run on a cloud GPU provider that processes the file for us and keeps no copy.</p>
+
+      <h2>Why we use your data</h2>
+      <ul>
+        <li>To run your account, count your monthly allowance and apply plan limits.</li>
+        <li>To take payments and send receipts.</li>
+        <li>To show ads to free users and pay for the service.</li>
+        <li>To keep the service secure and stop people creating extra accounts to avoid limits.</li>
+        <li>To send emails you need, like confirming your address or a payment. Marketing emails only if you opt in.</li>
+      </ul>
+      <p>We follow Nepal's Individual Privacy Act, 2075 (2018) and Electronic Transactions Act, 2063 (2008), and process your data with your consent or for these stated purposes. For visitors in the EU or UK, our legal bases are contract, consent and legitimate interests. Visitors in India have the rights set out in India's Digital Personal Data Protection Act, 2023.</p>
+
+      <h2>Advertising</h2>
+      <p>Free and guest pages show ads from Google AdSense. Google and other ad vendors use cookies to show ads based on your earlier visits to this and other websites. You can turn off personalised ads in <a href="https://adssettings.google.com" target="_blank" rel="noopener">Google Ads Settings</a>, and learn more in <a href="https://policies.google.com/technologies/partner-sites" target="_blank" rel="noopener">How Google uses information from sites that use its services</a>. Premium pages show no ads.</p>
+
+      <h2>Who we share data with</h2>
+      <ul>
+        <li>Hosting, storage and database providers that run the site.</li>
+        <li>GPU providers that run Premium jobs.</li>
+        <li>Paddle, our reseller and payment processor.</li>
+        <li>Google, for sign-in and ads.</li>
+        <li>An email delivery service for account emails.</li>
+        <li>Authorities, when the law requires it.</li>
+      </ul>
+      <p>We don't sell your personal data.</p>
+
+      <h2>How long we keep it</h2>
+      <ul>
+        <li>Files: 1 hour.</li>
+        <li>Account details: while your account is open, then 30 days after you delete it.</li>
+        <li>Invoices: as long as Nepali tax law requires ([check period with your accountant]).</li>
+        <li>Logs: 90 days.</li>
+      </ul>
+
+      <h2>Your rights</h2>
+      <p>You can see, correct or delete your data, withdraw consent and download your account details. Most of this is in your account page. For anything else, email <span class="mail">privacy@useunmark.com</span> and we reply within 30 days.</p>
+
+      <h2>Children</h2>
+      <p>Unmark is for people aged 18 and over. We don't knowingly collect data from children.</p>
+
+      <h2>Security</h2>
+      <p>We use HTTPS everywhere, hash passwords and API keys, and limit who on our team can reach user data.</p>
+
+      <h2>Grievance officer</h2>
+      <p>[Name], Grievance Officer, <span class="mail">grievance@useunmark.com</span>, [address]. We acknowledge complaints within 24 hours and resolve them within 15 days.</p>
+
+      <h2>Changes</h2>
+      <p>If we change this policy in a way that affects you, we'll email you and show a notice on the site before the change takes effect.</p>
+    </article>
+  </div></div>
+</main>
+
+<!-- TERMS -->
+<main data-view="terms">
+  <div class="wrap legal"><div class="legal-grid">
+    <nav class="legal-nav" data-legalnav aria-label="Legal pages"></nav>
+    <article class="doc">
+      <h1>Terms of service</h1>
+      <p class="updated">Last updated 29 November 2026</p>
+      <p class="tmpl">Draft template. Replace the bracketed details and have a lawyer check it before launch.</p>
+
+      <h2>1. Agreement</h2>
+      <p>These terms are between you and [legal name] ("Unmark", "we"). By using useunmark.com, the API or any Unmark tool, you agree to them and to the <a href="#responsible-use">Responsible use policy</a> and <a href="#privacy">Privacy policy</a>.</p>
+
+      <h2>2. Who can use Unmark</h2>
+      <p>You must be 18 or older. Each person may have one free account. Creating extra accounts to get more free files is not allowed, and we may merge or close them.</p>
+
+      <h2>3. Your files and your rights to them</h2>
+      <p>You keep ownership of everything you upload. You give us permission to process your files only to run the tool you chose. You confirm that you created each file or have the right to edit it, and that removing its marks or metadata doesn't break any law, contract or platform rule that applies to you.</p>
+
+      <h2>4. Plans and limits</h2>
+      <ul>
+        <li><b>Guest:</b> 1 free try and 3 scans a day without an account.</li>
+        <li><b>Free:</b> 3 images and 1 video of up to 30 seconds each calendar month, on CPU tools only, plus 10 scans a day.</li>
+        <li><b>Starter, Pro and Studio:</b> a monthly credit allowance (300, 800 or 2,000 credits) that any tool can use. Each tool's credit cost is shown on the Pricing page.</li>
+        <li><b>Credit packs:</b> extra credits for paid plans, valid for 12 months from purchase.</li>
+      </ul>
+      <p>The plan details on the <a href="#pricing">Pricing page</a> are part of these terms. We may change limits with 30 days' notice.</p>
+
+      <h2>5. Payments, renewal and refunds</h2>
+      <p>Paid plans renew automatically each month or year until you cancel. You can cancel any time from your account, and you keep your plan until the end of the period you paid for. If you ask within 7 days of your first payment and have used less than a third of that month's credits, we refund you in full. Payments are processed by Paddle.com, our reseller and merchant of record, which adds sales tax or VAT where your country requires it and handles billing questions for those orders. Prices are in US dollars. Unused monthly credits reset at each renewal and don't carry over. On yearly plans, credits arrive each month. Credit packs last 12 months, can't be transferred and aren't refundable once used.</p>
+
+      <h2>6. API</h2>
+      <p>Keep your API keys secret. You're responsible for all calls made with your keys. Don't resell raw access to the API or try to get around rate limits. We may suspend a key that's being abused.</p>
+
+      <h2>7. What you must not do</h2>
+      <ul>
+        <li>Break the <a href="#responsible-use">Responsible use policy</a>.</li>
+        <li>Upload malware, or try to break, overload or reverse-engineer the service.</li>
+        <li>Use bots or scripts on the website instead of the API.</li>
+      </ul>
+
+      <h2>8. Our service</h2>
+      <p>We work to keep Unmark running and accurate, but we provide it as it is. We don't promise that every watermark will be found or removed, that a provider's checker will pass the result, or that the service will never be down. Removing a mark doesn't prove a file is human-made.</p>
+
+      <h2>9. Liability</h2>
+      <p>To the extent the law allows, we are not liable for indirect losses, and our total liability is limited to what you paid us in the 12 months before the claim. You agree to cover our costs if a claim against us comes from your misuse of the service.</p>
+
+      <h2>10. Ending your account</h2>
+      <p>You can delete your account at any time. We may suspend or close accounts that break these terms, with a refund of any unused prepaid period where the law requires it.</p>
+
+      <h2>11. Law and disputes</h2>
+      <p>The laws of Nepal govern these terms. Courts in [Kathmandu or your district], Nepal, have exclusive jurisdiction. If you are a consumer, you keep any protections the law of your own country gives you.</p>
+
+      <h2>12. Contact</h2>
+      <p><span class="mail">support@useunmark.com</span></p>
+    </article>
+  </div></div>
+</main>
+
+<!-- COOKIES -->
+<main data-view="cookies">
+  <div class="wrap legal"><div class="legal-grid">
+    <nav class="legal-nav" data-legalnav aria-label="Legal pages"></nav>
+    <article class="doc">
+      <h1>Cookie policy</h1>
+      <p class="updated">Last updated 29 November 2026</p>
+      <p class="tmpl">Draft template. Check the cookie list against the live site before launch.</p>
+
+      <h2>What cookies are</h2>
+      <p>Cookies are small files a website saves in your browser. We use them to keep you logged in, remember your choices, measure traffic and show ads. Only essential cookies are on by default; the rest need your consent.</p>
+      <p><button class="btn btn-outline js-cookie-settings">Change my cookie choices</button></p>
+
+      <h2>Cookies we use</h2>
+      <div class="table-wrap">
+        <table class="cmp">
+          <thead><tr><th>Type</th><th>Examples</th><th>What it does</th><th>Kept for</th></tr></thead>
+          <tbody>
+            <tr><th>Essential</th><td>um_session, um_csrf, um_consent</td><td>Keeps you logged in, protects forms and remembers your cookie choice. Always on.</td><td>Up to 1 year</td></tr>
+            <tr><th>Preferences</th><td>um_prefs</td><td>Remembers currency and billing choice.</td><td>1 year</td></tr>
+            <tr><th>Analytics</th><td>_ga, _ga_*</td><td>Counts visits and shows which pages work, without identifying you.</td><td>Up to 2 years</td></tr>
+            <tr><th>Advertising</th><td>__gads, __gpi, IDE</td><td>Google AdSense shows and measures ads, and personalises them if you allow it.</td><td>Up to 13 months</td></tr>
+          </tbody>
+        </table>
+      </div>
+
+      <h2>Your choices</h2>
+      <p>If you choose "Essential only", you still see ads, but they aren't personalised. You can also block cookies in your browser settings, though logging in won't work without essential cookies. To control Google's ad personalisation everywhere, visit <a href="https://adssettings.google.com" target="_blank" rel="noopener">Google Ads Settings</a>.</p>
+
+      <h2>Visitors in the EU, EEA and UK</h2>
+      <p>For these visitors we use a consent tool certified by Google, as AdSense requires, before any ad cookie is set.</p>
+    </article>
+  </div></div>
+</main>
+
+<!-- RESPONSIBLE USE -->
+<main data-view="responsible-use">
+  <div class="wrap legal"><div class="legal-grid">
+    <nav class="legal-nav" data-legalnav aria-label="Legal pages"></nav>
+    <article class="doc">
+      <h1>Responsible use policy</h1>
+      <p class="updated">Last updated 29 November 2026</p>
+
+      <h2>What Unmark is for</h2>
+      <p>Unmark gives you control over AI provenance marks on content you made or edited yourself, and helps researchers test how watermarks hold up.</p>
+      <div class="two-col">
+        <div class="ok"><h3>Fine to do</h3><ul>
+          <li>Remove an account ID or location from metadata on your own file</li>
+          <li>Fix a false AI label on a photo you took</li>
+          <li>Publish your own AI artwork without a logo, while following the disclosure rules that apply to you</li>
+          <li>Test watermarking and detection systems for research</li>
+        </ul></div>
+        <div class="bad"><h3>Not allowed</h3><ul>
+          <li>Fraud, impersonation or fake evidence</li>
+          <li>Sexual images of anyone without their consent</li>
+          <li>Removing watermarks from stock photos, paid previews or other people's work</li>
+          <li>Passing off AI content as human-made where that misleads people</li>
+          <li>Hiding an AI disclosure the law requires</li>
+        </ul></div>
+      </div>
+
+      <h2>What removal does and doesn't do</h2>
+      <p>Removing a mark changes your copy only. The AI provider may still have a record of what it generated, and platforms may detect or label AI content on their own. A clean file isn't proof that something is human-made.</p>
+
+      <h2>Know the rules where you publish</h2>
+      <p>Some countries restrict removing AI labels. In Nepal, AI-made and deepfake advertising is regulated under the National Advertising Policy, and sponsored content must be declared. In India, platforms must keep labels on synthetic content under the IT Rules. China bans removing required labels. The EU AI Act requires providers to mark AI output. Platforms like YouTube, TikTok and Meta have their own disclosure rules. You are responsible for following the rules that apply to you.</p>
+
+      <h2>Enforcement</h2>
+      <p>We may refuse a job, suspend an account or report illegal content to authorities when we have good reason to think this policy is being broken.</p>
+
+      <h2>Report misuse</h2>
+      <p>If you think someone used Unmark on your content without permission, email <span class="mail">abuse@useunmark.com</span> with links and details. We reply within 2 working days.</p>
+    </article>
+  </div></div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div><a class="logo" href="#home"><svg><use href="#logo"/></svg>unmark</a><p class="about">Remove AI watermarks and metadata from files you made. useunmark.com</p></div>
+      <div><h4>Tools</h4><a href="#home" data-jump="image">Image tools</a><a href="#home" data-jump="video">Video tools</a><a href="#home" data-jump="audio">Audio tools</a><a href="#home" data-jump="text">Text tools</a></div>
+      <div><h4>Product</h4><a href="#pricing">Pricing</a><a href="#pricing">Premium</a><a href="#developers">API</a><a href="#developers">MCP server</a></div>
+      <div><h4>Account</h4><a href="#login">Log in</a><a href="#signup">Sign up</a><a href="#account">Usage</a></div>
+      <div><h4>Legal</h4><a href="#responsible-use">Responsible use</a><a href="#privacy">Privacy policy</a><a href="#terms">Terms of service</a><a href="#cookies">Cookie policy</a><button class="linkbtn js-cookie-settings">Cookie settings</button></div>
+    </div>
+    <div class="copy"><span>© 2026 Unmark</span><span>Built on the open-source remove-ai-watermarks toolkit (Apache-2.0)</span></div>
+  </div>
+</footer>
+</div>
+
+<div class="mock" id="mock">
+  <div class="t"><span>Mockup: preview as</span><button id="mockMin">Hide</button></div>
+  <div class="body">
+    <div class="seg" id="planSeg" style="flex-wrap:wrap"><button class="on" data-p="guest">Guest</button><button data-p="free">Free</button><button data-p="starter">Starter</button><button data-p="pro">Pro</button><button data-p="studio">Studio</button></div>
+    <button class="btn btn-ghost" id="resetUse" style="padding:5px 10px;font-size:12px">Reset usage</button>
+  </div>
+</div>
+
+<div class="modal-bg" id="modalBg" hidden>
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="mTitle">
+    <button class="x" id="mClose" aria-label="Close">×</button>
+    <div class="m-ico" id="mIco"></div>
+    <h2 id="mTitle"></h2>
+    <p id="mText"></p>
+    <div class="actions" id="mActions"></div>
+  </div>
+</div>
+<div class="consent" id="consent" role="dialog" aria-labelledby="cTitle" hidden>
+  <h2 id="cTitle">Cookies on Unmark</h2>
+  <p>We use essential cookies to run the site. With your OK, we also use analytics cookies and Google AdSense cookies to show more relevant ads. You can change this any time in Cookie settings. <a href="#cookies">Cookie policy</a></p>
+  <div class="opts" id="cOpts" hidden>
+    <label class="opt"><span><b>Essential</b><span>Login, security and your cookie choice. Always on.</span></span><input type="checkbox" checked disabled></label>
+    <label class="opt" for="cAnalytics"><span><b>Analytics</b><span>Helps us see which pages work.</span></span><input type="checkbox" id="cAnalytics"></label>
+    <label class="opt" for="cAds"><span><b>Personalised ads</b><span>Lets Google tailor ads to you. Without it, ads still show but aren't personalised.</span></span><input type="checkbox" id="cAds"></label>
+  </div>
+  <div class="row" id="cRowMain">
+    <button class="btn btn-primary" id="cAll">Accept all</button>
+    <button class="btn btn-outline" id="cEss">Essential only</button>
+    <button class="btn btn-ghost" id="cChoose">Choose</button>
+  </div>
+  <div class="row" id="cRowSave" hidden>
+    <button class="btn btn-primary" id="cSave">Save my choices</button>
+  </div>
+</div>
+<div class="toast" id="toast" hidden></div>
+
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"WebApplication","name":"Unmark","url":"https://useunmark.com/","applicationCategory":"MultimediaApplication","operatingSystem":"Any","description":"Remove AI watermarks, SynthID, C2PA credentials and AI metadata from your own images, videos, audio and text.","offers":[{"@type":"Offer","name":"Free","price":"0","priceCurrency":"USD"},{"@type":"Offer","name":"Starter","price":"4.99","priceCurrency":"USD"},{"@type":"Offer","name":"Pro","price":"9.99","priceCurrency":"USD"},{"@type":"Offer","name":"Studio","price":"19.99","priceCurrency":"USD"}]}
+</script>
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"Can I use Unmark without an account?","acceptedAnswer":{"@type":"Answer","text":"Yes, once. A guest can clean one image or video and run 3 scans a day."}},
+{"@type":"Question","name":"What does the free account include?","acceptedAnswer":{"@type":"Answer","text":"3 images and 1 video of up to 30 seconds each month on the CPU tools, plus 10 scans a day."}},
+{"@type":"Question","name":"How do credits work?","acceptedAnswer":{"@type":"Answer","text":"Paid plans include monthly credits for any tool. A visible watermark costs 1 credit, a SynthID image 3 credits and invisible video 10 credits a second. Unused monthly credits reset at renewal."}}]}
+</script>
+
+<script>
+(function(){
+  var PLANS={
+    starter:{name:"Starter",credits:300,clip:"60 s",batch:false,api:false,mo:"$4.99",yr:"$3.99",yrBill:"$47.88 billed yearly"},
+    pro:{name:"Pro",credits:800,clip:"3 min",batch:true,api:false,mo:"$9.99",yr:"$7.99",yrBill:"$95.88 billed yearly"},
+    studio:{name:"Studio",credits:2000,clip:"10 min",vidCap:120,batch:true,api:true,mo:"$19.99",yr:"$15.99",yrBill:"$191.88 billed yearly"}
+  };
+  var PACKS={"200":"$4.99","1000":"$19.99","5000":"$79.99"};
+  var FREE_IMG=3,FREE_VID=1,GUEST_SCANS=3,FREE_SCANS=10;
+  /* t: scan | img | vid | audio | text | gpu | batch | api. cr = credits charged in this demo, cl = price label */
+  var TOOLS=[
+    {n:"Identify AI Image",d:"See which AI watermarks, C2PA credentials and AI metadata an image carries.",k:"detect",c:"image detect",ic:"i-search",t:"scan"},
+    {n:"Remove Visible Watermark",d:"Erase known AI logos and labels, like the Gemini sparkle, automatically.",k:"image",c:"image",ic:"i-eraser",t:"img",cr:1,cl:"1 credit"},
+    {n:"Strip AI Metadata",d:"Remove C2PA Content Credentials, EXIF and XMP AI tags from images.",k:"image",c:"image",ic:"i-tag",t:"img",cr:1,cl:"1 credit"},
+    {n:"Erase Region",d:"Brush over any area and fill it with AI inpainting (LaMa or MI-GAN).",k:"image",c:"image",ic:"i-brush",t:"img",cr:2,cl:"2 credits"},
+    {n:"Remove Invisible Watermark",d:"Regenerate an image to disrupt invisible marks such as Google SynthID.",k:"image",c:"image",ic:"i-sparkle",t:"gpu",cr:3,cl:"3 credits"},
+    {n:"Remove All Watermarks",d:"Visible mark, invisible watermark and metadata removal in one pass.",k:"image",c:"image",ic:"i-layers",t:"gpu",cr:4,cl:"4 credits"},
+    {n:"Text Restoration",d:"Keep lettering inside images sharp after invisible watermark removal.",k:"image",c:"image",ic:"i-text",t:"gpu",cr:1,cl:"+1 credit",nw:1},
+    {n:"AI Source Classifier",d:"Estimate the likely AI provider and model from pixels, across 10 providers.",k:"detect",c:"image detect",ic:"i-chip",t:"scan",nw:1},
+    {n:"Detect Open Watermarks",d:"Decode Stable Diffusion, SDXL and FLUX marks, plus Adobe TrustMark.",k:"detect",c:"image detect",ic:"i-scan",t:"scan"},
+    {n:"Identify AI Video",d:"Check a video's C2PA manifest and supported AI watermarks.",k:"detect",c:"video detect",ic:"i-search",t:"scan"},
+    {n:"Remove Video Watermark",d:"Remove visible AI marks such as Sora, Veo or Kling labels from every frame.",k:"video",c:"video",ic:"i-video",t:"vid",cr:10,cl:"1 credit / 2 s",demo:"20-second clip"},
+    {n:"Strip Video Metadata",d:"Remove AI metadata from MP4 and MOV files without re-encoding.",k:"video",c:"video",ic:"i-tag",t:"vid",cr:2,cl:"2 credits"},
+    {n:"Video Audio Cleaner",d:"Clean the audio track inside a video. The picture is copied untouched.",k:"video",c:"video audio",ic:"i-film",t:"vid",cr:2,cl:"2 credits / min",demo:"1-minute clip"},
+    {n:"Remove Invisible Video Watermark",d:"Regenerate frames to disrupt SynthID and Seedance video marks.",k:"video",c:"video",ic:"i-film",t:"gpu",cr:200,cl:"10 credits / s",secs:20,demo:"20-second clip"},
+    {n:"VideoSeal & PixelSeal",d:"Detect or disrupt VideoSeal, PixelSeal and ChunkySeal watermarks.",k:"video",c:"video detect",ic:"i-seal",t:"gpu",cr:3,cl:"3 credits"},
+    {n:"Identify AI Audio",d:"Inspect audio metadata and AudioSeal, WavMark and SilentCipher evidence.",k:"detect",c:"audio detect",ic:"i-search",t:"scan"},
+    {n:"Strip Audio Metadata",d:"Remove AI tags from WAV, MP3, FLAC, M4A, OGG and Opus files.",k:"audio",c:"audio",ic:"i-tag",t:"audio",cr:1,cl:"1 credit"},
+    {n:"Remove Audio Watermark",d:"Clean compatible audio watermarks, then verify the saved file.",k:"audio",c:"audio",ic:"i-wave",t:"audio",cr:4,cl:"2 credits / min",demo:"2-minute file"},
+    {n:"Identify AI Text",d:"Find C2PA text wrappers, VSRMark and hidden Unicode characters.",k:"detect",c:"text detect",ic:"i-search",t:"scan"},
+    {n:"Clean AI Text",d:"Strip zero-width characters, Unicode steganography and provenance wrappers.",k:"text",c:"text",ic:"i-text",t:"text",cr:1,cl:"1 credit"},
+    {n:"Rewrite AI Text",d:"Regenerate prose to weaken token-level LLM watermarks, keeping code and URLs.",k:"text",c:"text",ic:"i-pen",t:"gpu",cr:3,cl:"3 credits"},
+    {n:"Batch Processing",d:"Clean whole folders of images, videos and audio in one job.",k:"dev",c:"dev",ic:"i-folder",t:"batch"},
+    {n:"API & MCP Server",d:"Use every tool from your code, the command line or AI agents.",k:"dev",c:"dev",ic:"i-code",t:"api"}
+  ];
+  var S={plan:"guest",guestUsed:false,scans:0,free:{img:0,vid:0},credits:0,vidSecs:0,keys:[],hist:[],name:"Alex",email:"alex@example.com",bill:"year",consent:null};
+  try{var saved=JSON.parse(localStorage.getItem("unmark-mock-v2")||"null");if(saved&&typeof saved==="object")Object.assign(S,saved);}catch(e){}
+  if(["guest","free","starter","pro","studio"].indexOf(S.plan)<0)S.plan="guest";
+  if(!S.free)S.free={img:0,vid:0};
+  function save(){try{localStorage.setItem("unmark-mock-v2",JSON.stringify(S));}catch(e){}}
+  function $(s){return document.querySelector(s)}
+  function $$(s){return Array.prototype.slice.call(document.querySelectorAll(s))}
+  function isPaid(){return !!PLANS[S.plan]}
+  var app=$("#app");
+
+  /* Tools grid */
+  function badge(t){
+    if(t.t==="scan")return '<span class="badge b-free">Free</span><span class="badge b-count">No credits</span>';
+    if(t.t==="img"||t.t==="vid")return '<span class="badge b-free">Free tier</span><span class="badge b-count">'+t.cl+'</span>';
+    if(t.t==="audio"||t.t==="text")return '<span class="badge b-count">'+t.cl+'</span>';
+    if(t.t==="gpu")return '<span class="badge b-premium"><svg><use href="#i-gem"/></svg>GPU</span><span class="badge b-count">'+t.cl+'</span>';
+    if(t.t==="batch")return '<span class="badge b-premium"><svg><use href="#i-gem"/></svg>Pro &amp; Studio</span>';
+    return '<span class="badge b-dev">Studio</span>';
+  }
+  var grid=$("#grid"),html="";
+  TOOLS.forEach(function(t,i){
+    var gpu=(t.t==="gpu"||t.t==="batch");
+    var freeTier=(t.t==="scan"||t.t==="img"||t.t==="vid");
+    var cats=t.c+(gpu?" premium":"")+(freeTier?" free":"");
+    var corner=t.nw?'<span class="new">New</span>':(!freeTier&&t.t!=="api"?'<span class="lock free-only"><svg><use href="#i-lock"/></svg></span>':'');
+    html+='<button class="tool'+(gpu?" premium":"")+'" data-i="'+i+'" data-c="'+cats+'">'+corner+
+      '<div class="ico '+(gpu?"k-coral":"k-"+t.k)+'"><svg><use href="#'+t.ic+'"/></svg></div><h3>'+t.n.replace("&","&amp;")+'</h3><p>'+t.d+'</p><div class="meta">'+badge(t)+'</div></button>';
+    if(i===11)html+='<div class="ad ad-inline free-only"><span class="ad-label">Advertisement</span><span class="ad-size">Google AdSense · in-feed ad</span></div>';
+  });
+  grid.innerHTML=html;
+  function filter(f){
+    $$(".pill").forEach(function(p){p.classList.toggle("on",p.dataset.f===f)});
+    $$("#grid .tool").forEach(function(el){el.hidden=!(f==="all"||el.dataset.c.split(" ").indexOf(f)>-1)});
+    var ad=grid.querySelector(".ad-inline");if(ad)ad.hidden=f!=="all";
+  }
+  $$(".pill").forEach(function(p){p.addEventListener("click",function(){filter(p.dataset.f)})});
+  $$("[data-jump]").forEach(function(a){a.addEventListener("click",function(){
+    var f=a.dataset.jump;setTimeout(function(){filter(f);if(f!=="all"){var el=document.getElementById("tools");if(el)el.scrollIntoView({behavior:"smooth"});}},60);
+  })});
+
+  /* Modal + toast */
+  var mBg=$("#modalBg");
+  function modal(o){
+    var ic=$("#mIco");ic.className="m-ico "+(o.tone==="coral"?"k-coral":"k-image");
+    ic.innerHTML='<svg><use href="#'+(o.icon||"i-lock")+'"/></svg>';
+    $("#mTitle").textContent=o.title;$("#mText").textContent=o.text;
+    $("#mActions").innerHTML=o.actions.map(function(a){return '<a class="btn '+a.cls+' btn-block" href="'+a.href+'"'+(a.act?' data-act="'+a.act+'"':'')+'>'+a.label+'</a>'}).join("");
+    mBg.hidden=false;
+  }
+  function closeModal(){mBg.hidden=true}
+  $("#mClose").addEventListener("click",closeModal);
+  mBg.addEventListener("click",function(e){
+    var act=e.target.closest("[data-act]");if(act)checkoutDemo(act.dataset.act);
+    if(e.target===mBg||e.target.closest("#mActions a"))closeModal();
+  });
+  document.addEventListener("keydown",function(e){if(e.key==="Escape")closeModal()});
+  var tt;function toast(msg){var t=$("#toast");t.textContent=msg;t.hidden=false;clearTimeout(tt);tt=setTimeout(function(){t.hidden=true},3000)}
+  function resetDate(){var d=new Date();return new Date(d.getFullYear(),d.getMonth()+1,1).toLocaleDateString("en-GB",{day:"numeric",month:"long"})}
+
+  /* Usage rules */
+  function needPaid(t){
+    modal({tone:"coral",icon:"i-gem",title:t.n+" needs a paid plan",
+      text:(t.t==="gpu"?"This tool runs an AI model on a GPU. ":"")+"Paid plans start at $4.99 a month for 300 credits, and this job costs "+t.cl+".",
+      actions:[{cls:"btn-premium",href:"#pricing",label:"See plans"},{cls:"btn-ghost",href:"#home",label:"Not now"}]});
+  }
+  function run(t){
+    var type=t.t;
+    if(type==="api"){location.hash="#developers";return}
+    if(type==="scan"){
+      if(S.plan==="guest"){
+        if(S.scans>=GUEST_SCANS)return modal({icon:"i-user",title:"You've used today's 3 free scans",text:"Create a free account for 10 scans a day, plus 3 images and one 30-second video every month.",actions:[{cls:"btn-primary",href:"#signup",label:"Create free account"},{cls:"btn-ghost",href:"#login",label:"Log in"}]});
+        S.scans++;
+      }else if(S.plan==="free"){
+        if(S.scans>=FREE_SCANS)return toast("You've used today's 10 scans. They reset tomorrow.");
+        S.scans++;
+      }
+      return done(t.n,"scan, no credits used");
+    }
+    if(!isPaid()){
+      if(type!=="img"&&type!=="vid")return needPaid(t);
+      if(S.plan==="guest"){
+        if(S.guestUsed)return modal({icon:"i-user",title:"You've used your free try",text:"Sign up free to get 3 images and one 30-second video every month.",actions:[{cls:"btn-primary",href:"#signup",label:"Sign up free"},{cls:"btn-ghost",href:"#login",label:"I have an account"}]});
+        S.guestUsed=true;return done(t.n,"free try");
+      }
+      if(type==="img"){
+        if(S.free.img>=FREE_IMG)return modal({tone:"coral",icon:"i-gem",title:"You've used your 3 free images this month",text:"They reset on "+resetDate()+". Starter gives you 300 credits a month for $4.99: up to 300 images, or about 100 SynthID removals.",actions:[{cls:"btn-premium",href:"#pricing",label:"See plans"},{cls:"btn-ghost",href:"#account",label:"See my usage"}]});
+        S.free.img++;return done(t.n,(FREE_IMG-S.free.img)+" free images left");
+      }
+      if(S.free.vid>=FREE_VID)return modal({tone:"coral",icon:"i-gem",title:"You've used your free video this month",text:"It resets on "+resetDate()+". Paid plans clean longer clips: 60 s on Starter, up to 10 min on Studio.",actions:[{cls:"btn-premium",href:"#pricing",label:"See plans"},{cls:"btn-ghost",href:"#account",label:"See my usage"}]});
+      S.free.vid++;return done(t.n,"free video, up to 30 s");
+    }
+    var p=PLANS[S.plan];
+    if(type==="batch"){
+      if(!p.batch)return modal({tone:"coral",icon:"i-gem",title:"Batch processing is on Pro and Studio",text:"Pro is $9.99 a month with 800 credits, batch processing and a priority queue.",actions:[{cls:"btn-premium",href:"#pricing",label:"See plans"},{cls:"btn-ghost",href:"#home",label:"Not now"}]});
+      return done(t.n,"batch started, each file uses its own credits");
+    }
+    if(t.secs&&p.vidCap&&S.vidSecs+t.secs>p.vidCap)return toast("Studio includes 120 seconds of invisible video a month. You have "+(p.vidCap-S.vidSecs)+" s left.");
+    if(S.credits<t.cr)return modal({tone:"coral",icon:"i-gem",title:"Not enough credits",text:"This job needs "+t.cr+" credits ("+(t.demo?t.demo+", ":"")+t.cl+") and you have "+S.credits+" left. Top up with a credit pack or move to a bigger plan.",actions:[{cls:"btn-premium",href:"#pricing",label:"Buy credits"},{cls:"btn-ghost",href:"#account",label:"See my usage"}]});
+    S.credits-=t.cr;if(t.secs)S.vidSecs+=t.secs;
+    done(t.n,t.cr+" credit"+(t.cr===1?"":"s")+" used"+(t.demo?" ("+t.demo+")":""));
+  }
+  function done(name,note){
+    S.hist.unshift({n:name,note:note,at:new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})});S.hist=S.hist.slice(0,6);
+    save();render();toast(name+": cleaned (demo), "+note);
+  }
+  grid.addEventListener("click",function(e){var b=e.target.closest(".tool");if(b)run(TOOLS[+b.dataset.i])});
+  $("#pickBtn").addEventListener("click",function(){run(TOOLS[1])});
+  var drop=$("#drop");
+  ["dragenter","dragover"].forEach(function(ev){drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.add("drag")})});
+  ["dragleave","drop"].forEach(function(ev){drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.remove("drag")})});
+  drop.addEventListener("drop",function(e){
+    var f=e.dataTransfer&&e.dataTransfer.files[0],t=TOOLS[1];
+    if(f){if(/^video/.test(f.type))t=TOOLS[10];else if(/^audio/.test(f.type))t=TOOLS[16];else if(/text|html/.test(f.type))t=TOOLS[19];}
+    run(t);
+  });
+
+  /* Prices and checkout */
+  function prices(){
+    Object.keys(PLANS).forEach(function(k){
+      var p=PLANS[k];
+      $$('[data-amt="'+k+'"]').forEach(function(e){e.textContent=S.bill==="month"?p.mo:p.yr});
+      $$('[data-bill="'+k+'"]').forEach(function(e){e.textContent=S.bill==="month"?"Billed monthly, cancel any time":p.yrBill});
+    });
+    $$("#billSeg button").forEach(function(b){b.classList.toggle("on",b.dataset.b===S.bill)});
+  }
+  $$("#billSeg button").forEach(function(b){b.addEventListener("click",function(){S.bill=b.dataset.b;save();prices()})});
+  function signupFirst(){modal({icon:"i-user",title:"Create an account first",text:"Plans and credits are linked to your account, so they work on every device.",actions:[{cls:"btn-primary",href:"#signup",label:"Sign up"},{cls:"btn-ghost",href:"#login",label:"Log in"}]})}
+  $$('[data-action="buy"]').forEach(function(b){b.addEventListener("click",function(){
+    var k=b.dataset.plan,p=PLANS[k];
+    if(S.plan==="guest")return signupFirst();
+    if(S.plan===k)return toast("You're already on "+p.name+".");
+    var price=S.bill==="month"?p.mo+" a month":p.yrBill;
+    modal({tone:"coral",icon:"i-gem",title:"Checkout: "+p.name,text:p.name+" is "+price+" for "+p.credits.toLocaleString()+" credits a month. Paddle opens a secure checkout for card, Apple Pay, Google Pay or PayPal and adds any sales tax for your country. 7-day money-back.",actions:[{cls:"btn-premium",href:"#account",label:"Continue to checkout",act:"plan:"+k},{cls:"btn-ghost",href:"#pricing",label:"Back to plans"}]});
+  })});
+  $$('[data-action="pack"]').forEach(function(b){b.addEventListener("click",function(){
+    var n=b.dataset.pack;
+    if(S.plan==="guest")return signupFirst();
+    if(!isPaid())return modal({tone:"coral",icon:"i-gem",title:"Credit packs top up a paid plan",text:"Choose Starter, Pro or Studio first. Packs then add extra credits whenever you run low.",actions:[{cls:"btn-premium",href:"#pricing",label:"See plans"}]});
+    modal({tone:"coral",icon:"i-gem",title:"Buy "+Number(n).toLocaleString()+" credits",text:PACKS[n]+", one-time. The credits last 12 months and are used after your monthly credits run out.",actions:[{cls:"btn-premium",href:"#account",label:"Continue to checkout",act:"pack:"+n},{cls:"btn-ghost",href:"#pricing",label:"Back"}]});
+  })});
+  function checkoutDemo(act){
+    var parts=act.split(":");
+    if(parts[0]==="plan"){setPlan(parts[1]);toast("Paddle checkout would open here. "+PLANS[parts[1]].name+" is on for the demo.");}
+    else{S.credits+=Number(parts[1]);save();render();toast("Paddle checkout would open here. "+Number(parts[1]).toLocaleString()+" credits added for the demo.");}
+  }
+
+  /* Render */
+  function meter(label,used,max,unit){
+    unit=unit||"";
+    var pct=Math.min(100,Math.round(used/max*100)),cls=pct>=100?"full":pct>=60?"warn":"";
+    return '<div><div class="meter-top"><span>'+label+'</span><span>'+used.toLocaleString()+unit+' of '+max.toLocaleString()+unit+' used</span></div><div class="bar"><i class="'+cls+'" style="width:'+Math.max(pct,2)+'%"></i></div></div>';
+  }
+  function render(){
+    var paid=isPaid(),p=PLANS[S.plan];
+    app.className="plan-"+(paid?"premium":S.plan);
+    $("#chipImg").textContent=paid?S.credits.toLocaleString():Math.max(0,FREE_IMG-S.free.img);
+    $("#chipImg").parentNode.lastChild.textContent=paid?" credits left":" free images left";
+    $("#avatar").textContent=(S.name||"A").charAt(0).toUpperCase();
+    $("#allowText").innerHTML=S.plan==="guest"?(S.guestUsed?"<b>Free try used.</b> Sign up for 3 images a month":"<b>1 free try</b> without an account")
+      :S.plan==="free"?"<b>"+Math.max(0,FREE_IMG-S.free.img)+" of 3 images</b> and <b>"+Math.max(0,FREE_VID-S.free.vid)+" video</b> left this month"
+      :"<b>"+p.name+"</b> · "+S.credits.toLocaleString()+" credits left";
+    $("#hello").textContent="Hi, "+(S.name||"there");
+    $("#pName").textContent=S.name;$("#pEmail").textContent=S.email;
+    $("#planName").innerHTML=paid?'<svg width="22" height="22" style="color:var(--coral)"><use href="#i-gem"/></svg>'+p.name+' plan':"Free plan";
+    var m="";
+    if(paid){
+      m+=meter("Monthly credits",Math.max(0,p.credits-S.credits),p.credits);
+      if(S.credits>p.credits)m+='<p class="reset">Includes '+(S.credits-p.credits).toLocaleString()+' pack credits.</p>';
+      if(p.vidCap)m+=meter("Invisible video",S.vidSecs,p.vidCap," s");
+      m+='<p class="reset">Longest video clip on '+p.name+': '+p.clip+'.</p>';
+    }else{
+      m+=meter("Free images",S.free.img,FREE_IMG)+meter("Free video (up to 30 s)",S.free.vid,FREE_VID)+meter("Scans today",S.scans,FREE_SCANS);
+    }
+    $("#meters").innerHTML=m;
+    $("#resetText").textContent=paid?"Your monthly credits reset on "+resetDate()+". Unused credits don't carry over.":"Your free images and video reset on "+resetDate()+".";
+    $("#keyNote").textContent=paid&&p.api?"Live keys use your plan's credits, the same as the website. Keep them secret.":"Every account gets one test key with 50 CPU calls. Live API keys come with Studio.";
+    $("#keys").innerHTML=S.keys.length?S.keys.map(function(k){return '<div class="key">'+k.v+'<span>'+k.label+'</span></div>'}).join(""):'<p class="empty">No keys yet.</p>';
+    $("#newKey").innerHTML='<svg width="16" height="16"><use href="#i-key"/></svg>'+(paid&&p.api?"Create live key":"Create test key");
+    $("#history").innerHTML=S.hist.length?S.hist.map(function(h){return '<tr><td>'+h.n.replace(/</g,"&lt;")+'<div style="font-size:12px;color:var(--muted)">'+(h.note||"").replace(/</g,"&lt;")+'</div></td><td style="text-align:right;color:var(--muted);vertical-align:top">'+h.at+'</td></tr>'}).join(""):'<tr><td class="empty">Files you process show here for 1 hour, then we delete them.</td></tr>';
+    var dc=$("#devCta");dc.textContent=S.plan==="guest"?"Get a test key":"Manage API keys";dc.setAttribute("href",S.plan==="guest"?"#signup":"#account");
+    $$("#planSeg button").forEach(function(b){b.classList.toggle("on",b.dataset.p===S.plan)});
+  }
+  function setPlan(k){
+    if(PLANS[k]&&S.plan!==k){S.credits=PLANS[k].credits;S.vidSecs=0;}
+    if(!PLANS[k])S.credits=0;
+    S.plan=k;save();render();route();
+  }
+
+  /* Auth forms */
+  function okEmail(v){return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)}
+  $("#loginForm").addEventListener("submit",function(e){
+    e.preventDefault();var em=$("#liEmail").value.trim(),pw=$("#liPass").value,err=$("#liErr");
+    if(!okEmail(em)){err.textContent="Enter the email you signed up with.";return}
+    if(pw.length<8){err.textContent="Passwords are at least 8 characters. Check it and try again.";return}
+    err.textContent="";S.email=em;S.name=em.split("@")[0];location.hash="#account";setPlan("free");toast("Logged in");
+  });
+  $("#signupForm").addEventListener("submit",function(e){
+    e.preventDefault();var nm=$("#suName").value.trim(),em=$("#suEmail").value.trim(),pw=$("#suPass").value,err=$("#suErr");
+    if(!nm){err.textContent="Add your name.";return}
+    if(!okEmail(em)){err.textContent="Enter a valid email, like you@example.com.";return}
+    if(pw.length<8){err.textContent="Use a password with at least 8 characters.";return}
+    if(!$("#suTerms").checked){err.textContent="Accept the Terms and Responsible use policy to continue.";return}
+    err.textContent="";S.name=nm;S.email=em;S.free={img:0,vid:0};S.scans=0;location.hash="#account";setPlan("free");toast("Account created. Check your email to confirm it.");
+  });
+  $$("[data-oauth]").forEach(function(b){b.addEventListener("click",function(){S.name="Alex";S.email="alex@example.com";location.hash="#account";setPlan("free");toast("Signed in with Google (demo)")})});
+  $("#forgot").addEventListener("click",function(e){e.preventDefault();toast("We'd email you a reset link")});
+  $("#logout").addEventListener("click",function(){location.hash="#home";setPlan("guest");toast("Logged out")});
+  $("#newKey").addEventListener("click",function(){
+    var live=isPaid()&&PLANS[S.plan].api;
+    if(!live&&S.keys.some(function(k){return k.label.indexOf("Test")===0})){toast("Each account gets one test key");return}
+    var r="";for(var i=0;i<4;i++)r+=Math.random().toString(36).slice(2,6);
+    S.keys.push({v:(live?"um_live_":"um_test_")+r.slice(0,6)+"••••••••"+r.slice(-4),label:live?"Live · uses plan credits":"Test · 50 calls"});save();render();toast("Key created. Copy it now, it's shown only once.");
+  });
+
+  /* Mockup controls */
+  $$("#planSeg button").forEach(function(b){b.addEventListener("click",function(){setPlan(b.dataset.p)})});
+  $("#resetUse").addEventListener("click",function(){S.free={img:0,vid:0};S.guestUsed=false;S.scans=0;S.credits=isPaid()?PLANS[S.plan].credits:0;S.vidSecs=0;S.hist=[];S.consent=null;save();render();openConsent(false);toast("Usage and cookie choice reset")});
+  $("#mockMin").addEventListener("click",function(){var m=$("#mock");m.classList.toggle("min");this.textContent=m.classList.contains("min")?"Show":"Hide"});
+
+  /* Legal side nav */
+  var LEGAL=[["privacy","Privacy policy"],["terms","Terms of service"],["cookies","Cookie policy"],["responsible-use","Responsible use"]];
+  $$("[data-legalnav]").forEach(function(n){n.innerHTML=LEGAL.map(function(l){return '<a href="#'+l[0]+'" data-legal="'+l[0]+'">'+l[1]+'</a>'}).join("")});
+
+  /* Cookie consent */
+  var cBox=$("#consent");
+  function openConsent(details){
+    var c=S.consent||{};
+    $("#cAnalytics").checked=!!c.analytics;$("#cAds").checked=!!c.ads;
+    $("#cOpts").hidden=!details;$("#cRowSave").hidden=!details;$("#cRowMain").hidden=!!details;
+    cBox.hidden=false;document.body.classList.add("consent-open");
+  }
+  function setConsent(c,msg){S.consent=c;save();cBox.hidden=true;document.body.classList.remove("consent-open");toast(msg)}
+  $("#cAll").addEventListener("click",function(){setConsent({analytics:true,ads:true},"All cookies allowed")});
+  $("#cEss").addEventListener("click",function(){setConsent({analytics:false,ads:false},"Only essential cookies are on")});
+  $("#cChoose").addEventListener("click",function(){openConsent(true)});
+  $("#cSave").addEventListener("click",function(){setConsent({analytics:$("#cAnalytics").checked,ads:$("#cAds").checked},"Cookie choices saved")});
+  $$(".js-cookie-settings").forEach(function(b){b.addEventListener("click",function(){openConsent(true)})});
+  if(!S.consent)openConsent(false);
+
+  /* Menu + routing */
+  $("#menuBtn").addEventListener("click",function(){var n=$("#navLinks");n.classList.toggle("open");this.setAttribute("aria-expanded",n.classList.contains("open"))});
+  var VIEWS=["home","pricing","login","signup","account","developers","privacy","terms","cookies","responsible-use"],cur=null;
+  function route(){
+    var v=(location.hash||"#home").slice(1);if(VIEWS.indexOf(v)<0)v="home";
+    if(v==="account"&&S.plan==="guest")v="login";
+    if((v==="login"||v==="signup")&&S.plan!=="guest")v="account";
+    $$("[data-view]").forEach(function(m){m.classList.toggle("active",m.dataset.view===v)});
+    $$("[data-nav]").forEach(function(a){a.classList.toggle("on",a.dataset.nav===v)});
+    $$("[data-legal]").forEach(function(a){a.classList.toggle("on",a.dataset.legal===v)});
+    $("#navLinks").classList.remove("open");
+    if(v!==cur){window.scrollTo(0,0);cur=v;}
+  }
+  window.addEventListener("hashchange",route);
+  prices();render();route();
+})();
+</script>
