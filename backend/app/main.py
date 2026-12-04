@@ -1,6 +1,7 @@
 """Unmark API (local dev build): scan and clean images via remove-ai-watermarks."""
 from __future__ import annotations
 
+import os
 import shutil
 import tempfile
 from pathlib import Path
@@ -13,6 +14,7 @@ from starlette.background import BackgroundTask
 from . import apikeys, auth, credits, ratelimit
 from .db import init_db
 
+DEV = os.environ.get("UNMARK_DEV") == "1"  # local testing helpers, never on in production
 MAX_BYTES = 20 * 1024 * 1024  # 20 MB per image
 IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".webp"}
 
@@ -21,6 +23,9 @@ init_db()
 app.include_router(auth.router)
 app.include_router(credits.router)
 app.include_router(apikeys.router)
+if DEV:
+    from . import dev
+    app.include_router(dev.router)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:8000", "http://127.0.0.1:8000", "http://localhost:5500"],
@@ -53,8 +58,8 @@ def _cleanup(workdir: Path) -> None:
 
 
 @app.get("/health")
-def health() -> dict[str, str]:
-    return {"status": "ok"}
+def health() -> dict:
+    return {"status": "ok", "dev": DEV}
 
 
 @app.post("/v1/scan")
@@ -62,12 +67,14 @@ def scan(request: Request, file: UploadFile = File(...)) -> dict:
     """Report what AI marks an image carries. Does not modify or keep the file."""
     from remove_ai_watermarks import identify
 
-    if apikeys.resolve_user(request) is None:  # key calls are limited per key inside resolve_user
+    user = apikeys.resolve_user(request)  # key calls are limited per key inside resolve_user
+    if user is None:
         ratelimit.check(f"scan-ip:{ratelimit.client_ip(request)}", 20, 60)
 
     workdir = Path(tempfile.mkdtemp(prefix="unmark-"))
     try:
         src = _save_upload(file, workdir)
+        credits.use_scan(request, user)
         rep = identify.identify(src, check_visible=True, check_invisible=False)
         return {
             "is_ai_generated": rep.is_ai_generated,
@@ -125,3 +132,10 @@ def metadata(request: Request, file: UploadFile = File(...)) -> FileResponse:
         from remove_ai_watermarks.metadata import remove_ai_metadata
         remove_ai_metadata(src, out)
     return _run(request, file, "metadata", work)
+
+
+# The website itself (served last so API routes win). Same origin means cookies just work.
+FRONTEND = Path(__file__).resolve().parent.parent.parent / "unmarkai"
+if FRONTEND.is_dir():
+    from fastapi.staticfiles import StaticFiles
+    app.mount("/", StaticFiles(directory=FRONTEND, html=True), name="site")

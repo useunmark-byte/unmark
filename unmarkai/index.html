@@ -379,6 +379,7 @@ pre.code .k{color:#ffb3a3}
 .opt b{display:block}
 .opt span{color:var(--muted);font-size:13px}
 .opt input{accent-color:var(--brand);width:18px;height:18px;flex:none;margin-top:2px}
+[hidden]{display:none!important}
 @media (max-width:760px){.consent-open .mock{display:none}}
 
 @media (prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
@@ -567,7 +568,7 @@ pre.code .k{color:#ffb3a3}
         <details><summary>Why does SynthID cost more than a visible watermark?</summary><p>Removing an invisible watermark means regenerating the file with an AI model on an NVIDIA GPU. A visible mark only needs a quick CPU pass.</p></details>
         <details><summary>Can I get my money back?</summary><p>Yes. If you ask within 7 days of your first payment and have used less than a third of that month's credits, we refund you in full.</p></details>
         <details><summary>Does removing a watermark make content human-made?</summary><p>No. It changes your copy only. The generator may still keep a record, and some laws and platforms require you to disclose AI content. Check the rules where you publish.</p></details>
-        <details><summary>Is there an API?</summary><p>Yes. Every account gets a test key with 50 calls. Live API keys come with Studio and use the same credits as the website.</p></details>
+        <details><summary>Is there an API?</summary><p>Yes. API keys come with the Studio plan and use the same credits as the website.</p></details>
       </div>
     </div>
   </section>
@@ -607,7 +608,6 @@ pre.code .k{color:#ffb3a3}
           <li><svg><use href="#i-check"/></svg>1 video a month, up to 30 s</li>
           <li><svg><use href="#i-check"/></svg>Visible watermarks and AI metadata</li>
           <li><svg><use href="#i-check"/></svg>10 scans a day</li>
-          <li><svg><use href="#i-check"/></svg>API test key, 50 calls</li>
         </ul>
         <a class="btn btn-ghost guest-only" href="#signup">Create free account</a>
         <a class="btn btn-ghost user-only" href="#account">Your plan</a>
@@ -720,7 +720,7 @@ pre.code .k{color:#ffb3a3}
           <tr><th>GPU tools (SynthID, invisible video, text rewrite)</th><td>—</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td></tr>
           <tr><th>Audio and text tools</th><td>—</td><td class="yes">Yes</td><td class="yes">Yes</td><td class="yes">Yes</td></tr>
           <tr><th>Batch processing</th><td>—</td><td>—</td><td class="yes">Yes</td><td class="yes">Yes</td></tr>
-          <tr><th>API</th><td>Test key, 50 calls</td><td>Test key</td><td>Test key</td><td class="yes">Live keys</td></tr>
+          <tr><th>API</th><td>—</td><td>—</td><td>—</td><td class="yes">Live keys</td></tr>
           <tr><th>Ads</th><td>Shown</td><td class="yes">None</td><td class="yes">None</td><td class="yes">None</td></tr>
           <tr><th>Money-back</th><td>—</td><td>7 days</td><td>7 days</td><td>7 days</td></tr>
           <tr><th>Support</th><td>Help center</td><td>Email</td><td>Priority email</td><td>Priority email</td></tr>
@@ -811,7 +811,7 @@ pre.code .k{color:#ffb3a3}
           <h2>API keys</h2>
           <p class="empty" id="keyNote"></p>
           <div class="keys" id="keys"></div>
-          <div><button class="btn btn-ghost" id="newKey">Create test key</button></div>
+          <div><button class="btn btn-ghost" id="newKey">Create API key</button></div>
         </div>
         <div class="panel">
           <h2>Recent files</h2>
@@ -839,7 +839,7 @@ pre.code .k{color:#ffb3a3}
         <h1>Clean AI watermarks from your own app</h1>
         <p>One REST endpoint for every tool on the site. Send a file, choose the operations, and get the clean file and a JSON report back. API calls use the same credits as the website.</p>
         <div class="btns">
-          <a class="btn btn-primary btn-lg" href="#signup" id="devCta">Get a test key</a>
+          <a class="btn btn-primary btn-lg" href="#signup" id="devCta">Get API access</a>
           <a class="btn btn-ghost btn-lg" href="#pricing">Compare plans</a>
         </div>
       </div>
@@ -867,12 +867,6 @@ curl https://api.useunmark.com/v1/clean \
     </div>
     <h2 class="sub-h">API pricing</h2>
     <div class="api-plans">
-      <div class="price-card">
-        <h3>Test key</h3>
-        <div class="amount">$0</div>
-        <div class="billed">50 calls, once, on any account</div>
-        <ul><li><svg><use href="#i-check"/></svg>CPU operations</li><li><svg><use href="#i-check"/></svg>10 requests a minute</li></ul>
-      </div>
       <div class="price-card hl">
         <h3>Studio</h3>
         <div class="amount"><span data-amt="studio">$15.99</span><small> / month</small></div>
@@ -1114,8 +1108,8 @@ curl https://api.useunmark.com/v1/clean \
 </footer>
 </div>
 
-<div class="mock" id="mock">
-  <div class="t"><span>Mockup: preview as</span><button id="mockMin">Hide</button></div>
+<div class="mock" id="mock" hidden>
+  <div class="t"><span>Local testing: switch plan</span><button id="mockMin">Hide</button></div>
   <div class="body">
     <div class="seg" id="planSeg" style="flex-wrap:wrap"><button class="on" data-p="guest">Guest</button><button data-p="free">Free</button><button data-p="starter">Starter</button><button data-p="pro">Pro</button><button data-p="studio">Studio</button></div>
     <button class="btn btn-ghost" id="resetUse" style="padding:5px 10px;font-size:12px">Reset usage</button>
@@ -1195,11 +1189,41 @@ curl https://api.useunmark.com/v1/clean \
     {n:"Batch Processing",d:"Clean whole folders of images, videos and audio in one job.",k:"dev",c:"dev",ic:"i-folder",t:"batch"},
     {n:"API & MCP Server",d:"Use every tool from your code, the command line or AI agents.",k:"dev",c:"dev",ic:"i-code",t:"api"}
   ];
-  var S={plan:"guest",guestUsed:false,scans:0,free:{img:0,vid:0},credits:0,vidSecs:0,keys:[],hist:[],name:"Alex",email:"alex@example.com",bill:"year",consent:null};
-  try{var saved=JSON.parse(localStorage.getItem("unmark-mock-v2")||"null");if(saved&&typeof saved==="object")Object.assign(S,saved);}catch(e){}
-  if(["guest","free","starter","pro","studio"].indexOf(S.plan)<0)S.plan="guest";
-  if(!S.free)S.free={img:0,vid:0};
-  function save(){try{localStorage.setItem("unmark-mock-v2",JSON.stringify(S));}catch(e){}}
+  /* S mirrors the server. Only harmless UI choices (billing toggle, cookie choice, recent files) live in the browser. */
+  var S={plan:"guest",guestUsed:false,free:{img:0,vid:0},credits:0,vidSecs:0,keys:[],hist:[],name:"",email:"",bill:"year",consent:null,dev:false,online:true};
+  try{var saved=JSON.parse(localStorage.getItem("unmark-ui-v1")||"null");if(saved&&typeof saved==="object"){if(saved.bill)S.bill=saved.bill;if(saved.consent)S.consent=saved.consent;if(Array.isArray(saved.hist))S.hist=saved.hist}}catch(e){}
+  function save(){try{localStorage.setItem("unmark-ui-v1",JSON.stringify({bill:S.bill,consent:S.consent,hist:S.hist}));}catch(e){}}
+  function api(path,opt){
+    opt=opt||{};opt.credentials="same-origin";
+    return fetch(path,opt).then(function(r){
+      return r.text().then(function(t){var j=null;try{j=JSON.parse(t)}catch(e){}return {ok:r.ok,status:r.status,json:j,headers:r.headers,res:r}})
+    });
+  }
+  function errText(r){
+    var d=r.json&&r.json.detail;
+    if(typeof d==="string")return d;
+    if(Array.isArray(d)&&d.length){var f=d[0],loc=(f.loc||[]).slice(-1)[0];
+      if(loc==="email")return "Enter a valid email, like you@example.com.";
+      if(loc==="password")return "Use a password with at least 8 characters.";
+      return "Please check what you entered."}
+    return "Something went wrong. Please try again.";
+  }
+  /* Pull the real state from the server. */
+  function refresh(){
+    return Promise.all([api("/me"),api("/guest/status"),api("/health")]).then(function(a){
+      var me=a[0],g=a[1],h=a[2];
+      S.online=!!(h.ok);S.dev=!!(h.json&&h.json.dev);
+      S.guestUsed=!(g.json&&g.json.free_try_available);
+      if(!me.ok){S.plan="guest";S.name="";S.email="";S.credits=0;S.free={img:0,vid:0};S.keys=[];return}
+      S.name=me.json.name||me.json.email.split("@")[0];S.email=me.json.email;
+      return Promise.all([api("/v1/credits"),api("/v1/keys")]).then(function(b){
+        var c=b[0].json||{};S.plan=c.plan||"free";S.credits=c.credits_total||0;
+        S.resetsOn=c.resets_on;
+        S.free={img:c.free_images_left==null?0:FREE_IMG-c.free_images_left,vid:c.free_videos_left==null?0:FREE_VID-c.free_videos_left};
+        S.keys=Array.isArray(b[1].json)?b[1].json:[];
+      });
+    }).catch(function(){S.online=false}).then(function(){render();mockSync()});
+  }
   function $(s){return document.querySelector(s)}
   function $$(s){return Array.prototype.slice.call(document.querySelectorAll(s))}
   function isPaid(){return !!PLANS[S.plan]}
@@ -1241,74 +1265,80 @@ curl https://api.useunmark.com/v1/clean \
     var ic=$("#mIco");ic.className="m-ico "+(o.tone==="coral"?"k-coral":"k-image");
     ic.innerHTML='<svg><use href="#'+(o.icon||"i-lock")+'"/></svg>';
     $("#mTitle").textContent=o.title;$("#mText").textContent=o.text;
-    $("#mActions").innerHTML=o.actions.map(function(a){return '<a class="btn '+a.cls+' btn-block" href="'+a.href+'"'+(a.act?' data-act="'+a.act+'"':'')+'>'+a.label+'</a>'}).join("");
+    $("#mActions").innerHTML=o.actions.map(function(a){return '<a class="btn '+a.cls+' btn-block" href="'+a.href+'"'+(a.dl?' download="'+a.dl+'"':'')+'>'+a.label+'</a>'}).join("");
     mBg.hidden=false;
   }
   function closeModal(){mBg.hidden=true}
   $("#mClose").addEventListener("click",closeModal);
   mBg.addEventListener("click",function(e){
-    var act=e.target.closest("[data-act]");if(act)checkoutDemo(act.dataset.act);
     if(e.target===mBg||e.target.closest("#mActions a"))closeModal();
   });
   document.addEventListener("keydown",function(e){if(e.key==="Escape")closeModal()});
   var tt;function toast(msg){var t=$("#toast");t.textContent=msg;t.hidden=false;clearTimeout(tt);tt=setTimeout(function(){t.hidden=true},3000)}
-  function resetDate(){var d=new Date();return new Date(d.getFullYear(),d.getMonth()+1,1).toLocaleDateString("en-GB",{day:"numeric",month:"long"})}
+  function resetDate(){if(S.resetsOn){var r=new Date(S.resetsOn+"T00:00:00Z");return r.toLocaleDateString("en-GB",{day:"numeric",month:"long",timeZone:"UTC"})}var d=new Date();return new Date(d.getFullYear(),d.getMonth()+1,1).toLocaleDateString("en-GB",{day:"numeric",month:"long"})}
 
-  /* Usage rules */
-  function needPaid(t){
-    modal({tone:"coral",icon:"i-gem",title:t.n+" needs a paid plan",
-      text:(t.t==="gpu"?"This tool runs an AI model on a GPU. ":"")+"Paid plans start at $4.99 a month for 300 credits, and this job costs "+t.cl+".",
-      actions:[{cls:"btn-premium",href:"#pricing",label:"See plans"},{cls:"btn-ghost",href:"#home",label:"Not now"}]});
+  /* Real tools. Tools 0,1,2 (identify, visible, metadata) run on the server today; the rest are still being connected. */
+  var REAL={0:"/v1/scan",1:"/v1/visible",2:"/v1/metadata"};
+  var picker=document.createElement("input");picker.type="file";picker.accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp";picker.hidden=true;document.body.appendChild(picker);
+  var pendingIdx=1;
+  picker.addEventListener("change",function(){var f=picker.files[0];picker.value="";if(f)process(pendingIdx,f)});
+  function chooseFile(idx){pendingIdx=idx;picker.click()}
+  function comingSoon(t){
+    modal({tone:"coral",icon:"i-gem",title:t.n+" is coming soon",text:"The image tools (identify, remove visible watermarks, strip AI metadata) work right now. This one is still being connected.",
+      actions:[{cls:"btn-primary",href:"#home",label:"Try an image tool"}]});
   }
+  function paywall(r){
+    var msg=errText(r);
+    if(S.plan==="guest")return modal({icon:"i-user",title:"Create a free account to continue",text:msg,actions:[{cls:"btn-primary",href:"#signup",label:"Sign up free"},{cls:"btn-ghost",href:"#login",label:"I have an account"}]});
+    modal({tone:"coral",icon:"i-gem",title:S.plan==="free"?"You've used this month's free limit":"Not enough credits",text:msg+(S.resetsOn?" Your free allowance resets on "+resetDate()+".":""),actions:[{cls:"btn-premium",href:"#pricing",label:"See plans"},{cls:"btn-ghost",href:"#account",label:"See my usage"}]});
+  }
+  var busy=false;
+  function process(idx,file){
+    var t=TOOLS[idx];
+    if(busy)return toast("Still working on your last file.");
+    if(file.size>20*1024*1024)return toast("That file is over 20 MB.");
+    busy=true;toast("Working on "+file.name+"…");
+    var fd=new FormData();fd.append("file",file);
+    fetch(REAL[idx],{method:"POST",body:fd,credentials:"same-origin"}).then(function(res){
+      if(idx===0||!res.ok)return res.text().then(function(txt){var j=null;try{j=JSON.parse(txt)}catch(e){}return {ok:res.ok,status:res.status,json:j}});
+      var removed=res.headers.get("X-Unmark-Removed");
+      return res.blob().then(function(b){return {ok:true,status:200,blob:b,removed:removed}});
+    }).then(function(r){
+      busy=false;
+      if(r.status===402||(r.status===429&&idx===0&&S.plan==="guest"))return paywall(r),refresh();
+      if(!r.ok)return toast(errText(r));
+      if(idx===0)return showScan(r.json,file.name),refresh();
+      return showResult(t,file,r),refresh();
+    }).catch(function(){busy=false;toast("Can't reach the Unmark server. Is it running?")});
+  }
+  function esc(x){return String(x).replace(/&/g,"&amp;").replace(/</g,"&lt;")}
+  function showScan(j,name){
+    var marks=(j.watermarks&&j.watermarks.length)?j.watermarks.join("; "):"none found";
+    var head=j.is_ai_generated?"AI marks found"+(j.platform?" · "+j.platform:""):"No AI marks found";
+    S.hist.unshift({n:"Scan: "+name,note:head,at:new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})});S.hist=S.hist.slice(0,6);save();
+    modal({icon:"i-search",title:head,text:"Found: "+marks+". Confidence: "+j.confidence+". Scans use no credits.",actions:[{cls:"btn-primary",href:"#home",label:"Done"}]});
+  }
+  function showResult(t,file,r){
+    var url=URL.createObjectURL(r.blob),ext=(file.name.match(/\.[a-z0-9]+$/i)||[".png"])[0];
+    var note=t.n+(r.removed&&r.removed!=="none"?" · removed: "+r.removed:(idx1(t)===1?" · no known visible mark found":""));
+    S.hist.unshift({n:file.name,note:note,at:new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})});S.hist=S.hist.slice(0,6);save();
+    modal({icon:"i-check",title:"Your file is ready",text:(r.removed&&r.removed!=="none"?"Removed: "+r.removed+". ":(idx1(t)===1?"No known visible mark was found, so the image is unchanged apart from its metadata. ":""))+"The upload has already been deleted from our server.",actions:[{cls:"btn-primary",href:url,dl:"unmarked"+ext,label:"Download clean file"},{cls:"btn-ghost",href:"#home",label:"Close"}]});
+  }
+  function idx1(t){return TOOLS.indexOf(t)}
   function run(t){
-    var type=t.t;
-    if(type==="api"){location.hash="#developers";return}
-    if(type==="scan"){
-      if(S.plan==="guest"){
-        if(S.scans>=GUEST_SCANS)return modal({icon:"i-user",title:"You've used today's 3 free scans",text:"Create a free account for 10 scans a day, plus 3 images and one 30-second video every month.",actions:[{cls:"btn-primary",href:"#signup",label:"Create free account"},{cls:"btn-ghost",href:"#login",label:"Log in"}]});
-        S.scans++;
-      }else if(S.plan==="free"){
-        if(S.scans>=FREE_SCANS)return toast("You've used today's 10 scans. They reset tomorrow.");
-        S.scans++;
-      }
-      return done(t.n,"scan, no credits used");
-    }
-    if(!isPaid()){
-      if(type!=="img"&&type!=="vid")return needPaid(t);
-      if(S.plan==="guest"){
-        if(S.guestUsed)return modal({icon:"i-user",title:"You've used your free try",text:"Sign up free to get 3 images and one 30-second video every month.",actions:[{cls:"btn-primary",href:"#signup",label:"Sign up free"},{cls:"btn-ghost",href:"#login",label:"I have an account"}]});
-        S.guestUsed=true;return done(t.n,"free try");
-      }
-      if(type==="img"){
-        if(S.free.img>=FREE_IMG)return modal({tone:"coral",icon:"i-gem",title:"You've used your 3 free images this month",text:"They reset on "+resetDate()+". Starter gives you 300 credits a month for $4.99: up to 300 images, or about 100 SynthID removals.",actions:[{cls:"btn-premium",href:"#pricing",label:"See plans"},{cls:"btn-ghost",href:"#account",label:"See my usage"}]});
-        S.free.img++;return done(t.n,(FREE_IMG-S.free.img)+" free images left");
-      }
-      if(S.free.vid>=FREE_VID)return modal({tone:"coral",icon:"i-gem",title:"You've used your free video this month",text:"It resets on "+resetDate()+". Paid plans clean longer clips: 60 s on Starter, up to 10 min on Studio.",actions:[{cls:"btn-premium",href:"#pricing",label:"See plans"},{cls:"btn-ghost",href:"#account",label:"See my usage"}]});
-      S.free.vid++;return done(t.n,"free video, up to 30 s");
-    }
-    var p=PLANS[S.plan];
-    if(type==="batch"){
-      if(!p.batch)return modal({tone:"coral",icon:"i-gem",title:"Batch processing is on Pro and Studio",text:"Pro is $9.99 a month with 800 credits, batch processing and a priority queue.",actions:[{cls:"btn-premium",href:"#pricing",label:"See plans"},{cls:"btn-ghost",href:"#home",label:"Not now"}]});
-      return done(t.n,"batch started, each file uses its own credits");
-    }
-    if(t.secs&&p.vidCap&&S.vidSecs+t.secs>p.vidCap)return toast("Studio includes 120 seconds of invisible video a month. You have "+(p.vidCap-S.vidSecs)+" s left.");
-    if(S.credits<t.cr)return modal({tone:"coral",icon:"i-gem",title:"Not enough credits",text:"This job needs "+t.cr+" credits ("+(t.demo?t.demo+", ":"")+t.cl+") and you have "+S.credits+" left. Top up with a credit pack or move to a bigger plan.",actions:[{cls:"btn-premium",href:"#pricing",label:"Buy credits"},{cls:"btn-ghost",href:"#account",label:"See my usage"}]});
-    S.credits-=t.cr;if(t.secs)S.vidSecs+=t.secs;
-    done(t.n,t.cr+" credit"+(t.cr===1?"":"s")+" used"+(t.demo?" ("+t.demo+")":""));
-  }
-  function done(name,note){
-    S.hist.unshift({n:name,note:note,at:new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})});S.hist=S.hist.slice(0,6);
-    save();render();toast(name+": cleaned (demo), "+note);
+    var i=TOOLS.indexOf(t);
+    if(t.t==="api"){location.hash="#developers";return}
+    if(REAL[i]!==undefined)return chooseFile(i);
+    comingSoon(t);
   }
   grid.addEventListener("click",function(e){var b=e.target.closest(".tool");if(b)run(TOOLS[+b.dataset.i])});
-  $("#pickBtn").addEventListener("click",function(){run(TOOLS[1])});
+  $("#pickBtn").addEventListener("click",function(){chooseFile(1)});
   var drop=$("#drop");
   ["dragenter","dragover"].forEach(function(ev){drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.add("drag")})});
   ["dragleave","drop"].forEach(function(ev){drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.remove("drag")})});
   drop.addEventListener("drop",function(e){
-    var f=e.dataTransfer&&e.dataTransfer.files[0],t=TOOLS[1];
-    if(f){if(/^video/.test(f.type))t=TOOLS[10];else if(/^audio/.test(f.type))t=TOOLS[16];else if(/text|html/.test(f.type))t=TOOLS[19];}
-    run(t);
+    var f=e.dataTransfer&&e.dataTransfer.files[0];if(!f)return;
+    if(/^image\//.test(f.type))process(1,f);else comingSoon(/^video/.test(f.type)?TOOLS[10]:/^audio/.test(f.type)?TOOLS[16]:TOOLS[19]);
   });
 
   /* Prices and checkout */
@@ -1322,24 +1352,21 @@ curl https://api.useunmark.com/v1/clean \
   }
   $$("#billSeg button").forEach(function(b){b.addEventListener("click",function(){S.bill=b.dataset.b;save();prices()})});
   function signupFirst(){modal({icon:"i-user",title:"Create an account first",text:"Plans and credits are linked to your account, so they work on every device.",actions:[{cls:"btn-primary",href:"#signup",label:"Sign up"},{cls:"btn-ghost",href:"#login",label:"Log in"}]})}
+  function paymentsSoon(what){
+    modal({tone:"coral",icon:"i-gem",title:"Checkout opens at launch",text:what+" Payments go through Paddle, which we connect just before launch."+(S.dev?" For local testing, use the plan switcher in the corner.":""),
+      actions:[{cls:"btn-ghost",href:"#pricing",label:"Back to plans"}]});
+  }
   $$('[data-action="buy"]').forEach(function(b){b.addEventListener("click",function(){
     var k=b.dataset.plan,p=PLANS[k];
     if(S.plan==="guest")return signupFirst();
     if(S.plan===k)return toast("You're already on "+p.name+".");
-    var price=S.bill==="month"?p.mo+" a month":p.yrBill;
-    modal({tone:"coral",icon:"i-gem",title:"Checkout: "+p.name,text:p.name+" is "+price+" for "+p.credits.toLocaleString()+" credits a month. Paddle opens a secure checkout for card, Apple Pay, Google Pay or PayPal and adds any sales tax for your country. 7-day money-back.",actions:[{cls:"btn-premium",href:"#account",label:"Continue to checkout",act:"plan:"+k},{cls:"btn-ghost",href:"#pricing",label:"Back to plans"}]});
+    paymentsSoon(p.name+" is "+(S.bill==="month"?p.mo+" a month":p.yrBill)+" for "+p.credits.toLocaleString()+" credits a month.");
   })});
   $$('[data-action="pack"]').forEach(function(b){b.addEventListener("click",function(){
     var n=b.dataset.pack;
     if(S.plan==="guest")return signupFirst();
-    if(!isPaid())return modal({tone:"coral",icon:"i-gem",title:"Credit packs top up a paid plan",text:"Choose Starter, Pro or Studio first. Packs then add extra credits whenever you run low.",actions:[{cls:"btn-premium",href:"#pricing",label:"See plans"}]});
-    modal({tone:"coral",icon:"i-gem",title:"Buy "+Number(n).toLocaleString()+" credits",text:PACKS[n]+", one-time. The credits last 12 months and are used after your monthly credits run out.",actions:[{cls:"btn-premium",href:"#account",label:"Continue to checkout",act:"pack:"+n},{cls:"btn-ghost",href:"#pricing",label:"Back"}]});
+    paymentsSoon(Number(n).toLocaleString()+" credits for "+PACKS[n]+", one-time.");
   })});
-  function checkoutDemo(act){
-    var parts=act.split(":");
-    if(parts[0]==="plan"){setPlan(parts[1]);toast("Paddle checkout would open here. "+PLANS[parts[1]].name+" is on for the demo.");}
-    else{S.credits+=Number(parts[1]);save();render();toast("Paddle checkout would open here. "+Number(parts[1]).toLocaleString()+" credits added for the demo.");}
-  }
 
   /* Render */
   function meter(label,used,max,unit){
@@ -1361,35 +1388,34 @@ curl https://api.useunmark.com/v1/clean \
     $("#planName").innerHTML=paid?'<svg width="22" height="22" style="color:var(--coral)"><use href="#i-gem"/></svg>'+p.name+' plan':"Free plan";
     var m="";
     if(paid){
-      m+=meter("Monthly credits",Math.max(0,p.credits-S.credits),p.credits);
+      m+=meter("Monthly credits",Math.max(0,p.credits-Math.min(S.credits,p.credits)),p.credits);
       if(S.credits>p.credits)m+='<p class="reset">Includes '+(S.credits-p.credits).toLocaleString()+' pack credits.</p>';
       if(p.vidCap)m+=meter("Invisible video",S.vidSecs,p.vidCap," s");
       m+='<p class="reset">Longest video clip on '+p.name+': '+p.clip+'.</p>';
     }else{
-      m+=meter("Free images",S.free.img,FREE_IMG)+meter("Free video (up to 30 s)",S.free.vid,FREE_VID)+meter("Scans today",S.scans,FREE_SCANS);
+      m+=meter("Free images",S.free.img,FREE_IMG)+meter("Free video (up to 30 s)",S.free.vid,FREE_VID)+'<p class="reset">Plus 10 free scans a day.</p>';
     }
     $("#meters").innerHTML=m;
     $("#resetText").textContent=paid?"Your monthly credits reset on "+resetDate()+". Unused credits don't carry over.":"Your free images and video reset on "+resetDate()+".";
-    $("#keyNote").textContent=paid&&p.api?"Live keys use your plan's credits, the same as the website. Keep them secret.":"Every account gets one test key with 50 CPU calls. Live API keys come with Studio.";
-    $("#keys").innerHTML=S.keys.length?S.keys.map(function(k){return '<div class="key">'+k.v+'<span>'+k.label+'</span></div>'}).join(""):'<p class="empty">No keys yet.</p>';
-    $("#newKey").innerHTML='<svg width="16" height="16"><use href="#i-key"/></svg>'+(paid&&p.api?"Create live key":"Create test key");
-    $("#history").innerHTML=S.hist.length?S.hist.map(function(h){return '<tr><td>'+h.n.replace(/</g,"&lt;")+'<div style="font-size:12px;color:var(--muted)">'+(h.note||"").replace(/</g,"&lt;")+'</div></td><td style="text-align:right;color:var(--muted);vertical-align:top">'+h.at+'</td></tr>'}).join(""):'<tr><td class="empty">Files you process show here for 1 hour, then we delete them.</td></tr>';
-    var dc=$("#devCta");dc.textContent=S.plan==="guest"?"Get a test key":"Manage API keys";dc.setAttribute("href",S.plan==="guest"?"#signup":"#account");
+    $("#keyNote").textContent=paid&&p.api?"Keys use your plan's credits, the same as the website. Keep them secret.":"API keys are included in the Studio plan.";
+    $("#keys").innerHTML=S.keys.length?S.keys.map(function(k){return '<div class="key">'+esc(k.prefix)+'••••••••<span>'+esc(k.name)+(k.revoked_at?' · revoked':' · '+(k.last_used_at?'last used '+esc(k.last_used_at):'never used')+' · <a href="#" data-revoke="'+k.id+'">Revoke</a>')+'</span></div>'}).join(""):'<p class="empty">No keys yet.</p>';
+    $("#newKey").innerHTML='<svg width="16" height="16"><use href="#i-key"/></svg>Create API key';
+    $("#history").innerHTML=S.hist.length?S.hist.map(function(h){return '<tr><td>'+h.n.replace(/</g,"&lt;")+'<div style="font-size:12px;color:var(--muted)">'+(h.note||"").replace(/</g,"&lt;")+'</div></td><td style="text-align:right;color:var(--muted);vertical-align:top">'+h.at+'</td></tr>'}).join(""):'<tr><td class="empty">Files you clean show here. The files themselves are deleted from our server straight away.</td></tr>';
+    var dc=$("#devCta");dc.textContent=S.plan==="guest"?"Get API access":"Manage API keys";dc.setAttribute("href",S.plan==="guest"?"#signup":"#account");
     $$("#planSeg button").forEach(function(b){b.classList.toggle("on",b.dataset.p===S.plan)});
   }
-  function setPlan(k){
-    if(PLANS[k]&&S.plan!==k){S.credits=PLANS[k].credits;S.vidSecs=0;}
-    if(!PLANS[k])S.credits=0;
-    S.plan=k;save();render();route();
-  }
-
-  /* Auth forms */
+  /* Auth forms (real) */
   function okEmail(v){return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)}
+  function postJSON(path,body){return api(path,{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(body||{})})}
   $("#loginForm").addEventListener("submit",function(e){
     e.preventDefault();var em=$("#liEmail").value.trim(),pw=$("#liPass").value,err=$("#liErr");
     if(!okEmail(em)){err.textContent="Enter the email you signed up with.";return}
     if(pw.length<8){err.textContent="Passwords are at least 8 characters. Check it and try again.";return}
-    err.textContent="";S.email=em;S.name=em.split("@")[0];location.hash="#account";setPlan("free");toast("Logged in");
+    err.textContent="Logging in…";
+    postJSON("/auth/login",{email:em,password:pw}).then(function(r){
+      if(!r.ok){err.textContent=errText(r);return}
+      err.textContent="";$("#liPass").value="";S.hist=[];save();refresh().then(function(){location.hash="#account";route();toast("Logged in")});
+    }).catch(function(){err.textContent="Can't reach the Unmark server."});
   });
   $("#signupForm").addEventListener("submit",function(e){
     e.preventDefault();var nm=$("#suName").value.trim(),em=$("#suEmail").value.trim(),pw=$("#suPass").value,err=$("#suErr");
@@ -1397,21 +1423,45 @@ curl https://api.useunmark.com/v1/clean \
     if(!okEmail(em)){err.textContent="Enter a valid email, like you@example.com.";return}
     if(pw.length<8){err.textContent="Use a password with at least 8 characters.";return}
     if(!$("#suTerms").checked){err.textContent="Accept the Terms and Responsible use policy to continue.";return}
-    err.textContent="";S.name=nm;S.email=em;S.free={img:0,vid:0};S.scans=0;location.hash="#account";setPlan("free");toast("Account created. Check your email to confirm it.");
+    err.textContent="Creating your account…";
+    postJSON("/auth/signup",{name:nm,email:em,password:pw}).then(function(r){
+      if(!r.ok){err.textContent=errText(r);return}
+      err.textContent="";$("#suPass").value="";S.hist=[];save();refresh().then(function(){location.hash="#account";route();toast("Account created. You have 3 free images this month.")});
+    }).catch(function(){err.textContent="Can't reach the Unmark server."});
   });
-  $$("[data-oauth]").forEach(function(b){b.addEventListener("click",function(){S.name="Alex";S.email="alex@example.com";location.hash="#account";setPlan("free");toast("Signed in with Google (demo)")})});
-  $("#forgot").addEventListener("click",function(e){e.preventDefault();toast("We'd email you a reset link")});
-  $("#logout").addEventListener("click",function(){location.hash="#home";setPlan("guest");toast("Logged out")});
+  $$("[data-oauth]").forEach(function(b){b.addEventListener("click",function(){toast("Google sign-in is coming soon. Use email for now.")})});
+  $("#forgot").addEventListener("click",function(e){e.preventDefault();toast("Password reset arrives at launch. For now, contact support@useunmark.com.")});
+  $("#logout").addEventListener("click",function(){S.hist=[];save();postJSON("/auth/logout").then(refresh).then(function(){location.hash="#home";route();toast("Logged out")})});
+
+  /* API keys (real) */
   $("#newKey").addEventListener("click",function(){
-    var live=isPaid()&&PLANS[S.plan].api;
-    if(!live&&S.keys.some(function(k){return k.label.indexOf("Test")===0})){toast("Each account gets one test key");return}
-    var r="";for(var i=0;i<4;i++)r+=Math.random().toString(36).slice(2,6);
-    S.keys.push({v:(live?"um_live_":"um_test_")+r.slice(0,6)+"••••••••"+r.slice(-4),label:live?"Live · uses plan credits":"Test · 50 calls"});save();render();toast("Key created. Copy it now, it's shown only once.");
+    if(S.plan!=="studio")return modal({tone:"coral",icon:"i-key",title:"API keys come with Studio",text:"Studio is $19.99 a month with 2,000 credits, batch processing and API access.",actions:[{cls:"btn-premium",href:"#pricing",label:"See plans"}]});
+    postJSON("/v1/keys",{name:"Key "+(S.keys.length+1)}).then(function(r){
+      if(!r.ok)return toast(errText(r));
+      modal({icon:"i-key",title:"Copy your new API key",text:r.json.key+"  —  This is the only time it's shown. Store it somewhere safe.",actions:[{cls:"btn-primary",href:"#account",label:"I've copied it"}]});
+      try{navigator.clipboard.writeText(r.json.key);toast("Key copied to your clipboard")}catch(e){}
+      refresh();
+    });
+  });
+  $("#keys").addEventListener("click",function(e){
+    var a=e.target.closest("[data-revoke]");if(!a)return;e.preventDefault();
+    if(!confirm("Revoke this key? Apps using it will stop working straight away."))return;
+    api("/v1/keys/"+a.dataset.revoke,{method:"DELETE"}).then(function(r){toast(r.ok?"Key revoked":errText(r));refresh()});
   });
 
-  /* Mockup controls */
-  $$("#planSeg button").forEach(function(b){b.addEventListener("click",function(){setPlan(b.dataset.p)})});
-  $("#resetUse").addEventListener("click",function(){S.free={img:0,vid:0};S.guestUsed=false;S.scans=0;S.credits=isPaid()?PLANS[S.plan].credits:0;S.vidSecs=0;S.hist=[];S.consent=null;save();render();openConsent(false);toast("Usage and cookie choice reset")});
+  /* Local testing panel: only shown when the server runs with UNMARK_DEV=1 */
+  function mockSync(){
+    var m=$("#mock");m.hidden=!S.dev;
+    $$("#planSeg button").forEach(function(b){b.classList.toggle("on",b.dataset.p===S.plan)});
+    route();
+  }
+  $$("#planSeg button").forEach(function(b){b.addEventListener("click",function(){
+    var k=b.dataset.p;
+    if(k==="guest"){if(S.plan==="guest")return;return postJSON("/auth/logout").then(refresh).then(function(){toast("Now browsing as a guest")})}
+    if(S.plan==="guest")return toast("Sign up or log in first, then switch plans here.");
+    postJSON("/dev/plan",{plan:k}).then(function(r){toast(r.ok?"Plan set to "+k+" (test only)":errText(r));refresh()});
+  })});
+  $("#resetUse").addEventListener("click",function(){postJSON("/dev/reset").then(function(){S.hist=[];S.consent=null;save();return refresh()}).then(function(){openConsent(false);toast("Usage reset")})});
   $("#mockMin").addEventListener("click",function(){var m=$("#mock");m.classList.toggle("min");this.textContent=m.classList.contains("min")?"Show":"Hide"});
 
   /* Legal side nav */
@@ -1448,6 +1498,6 @@ curl https://api.useunmark.com/v1/clean \
     if(v!==cur){window.scrollTo(0,0);cur=v;}
   }
   window.addEventListener("hashchange",route);
-  prices();render();route();
+  prices();render();route();refresh();
 })();
 </script>

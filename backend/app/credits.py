@@ -16,7 +16,7 @@ from datetime import datetime, timezone
 
 from fastapi import APIRouter, Depends, HTTPException, Request
 
-from .auth import consume_guest_try, release_guest_try, require_user
+from .auth import _guest_hash, consume_guest_try, release_guest_try, require_user
 from .db import connect
 
 PLANS = {
@@ -158,3 +158,27 @@ def charge_user(user_id: int, kind: str, cost: int) -> Charge:
 @router.get("/v1/credits")
 def credits(user: dict = Depends(require_user)) -> dict:
     return status(user["id"])
+
+
+SCAN_LIMITS = {"guest": 3, "free": 10}  # scans per UTC day; paid plans and API keys are not limited
+
+
+def use_scan(request: Request, user: dict | None) -> None:
+    """Count one scan against the daily allowance, or raise."""
+    if user is None:
+        who, limit, plan = f"g:{_guest_hash(request)}", SCAN_LIMITS["guest"], "guest"
+    elif user.get("via_key"):
+        return
+    else:
+        plan = status(user["id"])["plan"]
+        if plan != "free":
+            return
+        who, limit = f"u:{user['id']}", SCAN_LIMITS["free"]
+    day = datetime.now(timezone.utc).strftime("%Y-%m-%d")
+    with connect() as con:
+        con.execute("INSERT OR IGNORE INTO scan_log (who, day, n) VALUES (?, ?, 0)", (who, day))
+        cur = con.execute("UPDATE scan_log SET n = n + 1 WHERE who = ? AND day = ? AND n < ?", (who, day, limit))
+    if cur.rowcount != 1:
+        if plan == "guest":
+            raise HTTPException(402, f"You have used today's {limit} free scans. Create a free account for more.")
+        raise HTTPException(429, f"You have used today's {limit} scans. They reset tomorrow.")

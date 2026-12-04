@@ -15,7 +15,7 @@ def _png() -> bytes:
 
 def test_health():
     client = TestClient(app)
-    assert client.get("/health").json() == {"status": "ok"}
+    assert client.get("/health").json()["status"] == "ok"
 
 
 def test_rejects_bad_type():
