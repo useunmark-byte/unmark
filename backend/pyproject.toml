@@ -1,0 +1,19 @@
+[project]
+name = "unmark-backend"
+version = "0.1.0"
+description = "Unmark API: wraps remove-ai-watermarks"
+requires-python = ">=3.11,<3.15"
+dependencies = [
+    "fastapi>=0.115",
+    "uvicorn[standard]>=0.30",
+    "python-multipart>=0.0.9",
+    "remove-ai-watermarks[visible]>=0.77.0",
+    "c2pa-python!=0.38.2",
+]
+
+[dependency-groups]
+dev = ["pytest>=8", "httpx>=0.27"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
