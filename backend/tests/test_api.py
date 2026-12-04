@@ -39,6 +39,7 @@ def test_scan_png():
 
 def test_metadata_returns_image():
     client = TestClient(app)
+    client.get("/guest/status")
     r = client.post("/v1/metadata", files={"file": ("x.png", _png(), "image/png")})
     assert r.status_code == 200
     Image.open(io.BytesIO(r.content)).verify()
@@ -46,6 +47,7 @@ def test_metadata_returns_image():
 
 def test_visible_returns_image():
     client = TestClient(app)
+    client.get("/guest/status")  # the site does this on page load, issuing the guest cookie
     r = client.post("/v1/visible", files={"file": ("x.png", _png(), "image/png")})
     assert r.status_code == 200
     assert "x-unmark-removed" in r.headers
