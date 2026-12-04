@@ -10,13 +10,19 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from starlette.background import BackgroundTask
 
+from . import auth
+from .db import init_db
+
 MAX_BYTES = 20 * 1024 * 1024  # 20 MB per image
 IMAGE_EXTS = {".png", ".jpg", ".jpeg", ".webp"}
 
 app = FastAPI(title="Unmark API", version="0.1.0")
+init_db()
+app.include_router(auth.router)
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=["http://localhost:8000", "http://127.0.0.1:8000", "http://localhost:5500", "null"],
+    allow_origins=["http://localhost:8000", "http://127.0.0.1:8000", "http://localhost:5500"],
+    allow_credentials=True,
     allow_methods=["POST", "GET"],
     allow_headers=["*"],
 )
