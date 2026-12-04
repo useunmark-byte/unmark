@@ -29,7 +29,16 @@ FREE_ALLOWANCE = {"img": ("free_img", 3), "vid": ("free_vid", 1)}
 FREE_VIDEO_SECONDS = 30
 
 # Credit cost per operation (matches the site's pricing table).
-COSTS = {"visible": 1, "metadata": 1}
+COSTS = {"visible": 1, "metadata": 1, "video_metadata": 2, "audio_metadata": 1}
+
+# Longest clip per plan (seconds), as on the pricing page.
+VIDEO_MAX_SECONDS = {"guest": 30, "free": FREE_VIDEO_SECONDS, "starter": 60, "pro": 180, "studio": 600}
+
+
+def video_visible_cost(seconds: float) -> int:
+    """Remove Video Watermark: 1 credit per started 2 seconds, minimum 1."""
+    import math
+    return max(1, math.ceil(seconds / 2))
 
 router = APIRouter()
 
@@ -147,8 +156,12 @@ def charge_user(user_id: int, kind: str, cost: int) -> Charge:
             "WHERE user_id = ? AND plan_credits >= ? AND pack_credits >= ?",
             (from_plan, from_pack, user_id, from_plan, from_pack))
         if cur.rowcount != 1:
-            msg = ("You have used this month's free limit. Upgrade or buy credits to continue."
-                   if b["plan"] == "free" else "Not enough credits. Buy a pack or upgrade your plan.")
+            if b["plan"] != "free":
+                msg = "Not enough credits. Buy a pack or upgrade your plan."
+            elif kind in FREE_ALLOWANCE:
+                msg = "You have used this month's free limit. Upgrade or buy credits to continue."
+            else:
+                msg = "This tool isn't in the free plan. Upgrade or buy a credit pack to use it."
             raise _payment_required(msg)
         con.execute("INSERT INTO credit_log (user_id, delta, reason) VALUES (?, ?, ?)",
                     (user_id, -cost, f"use:{kind}"))

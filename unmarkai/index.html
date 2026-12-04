@@ -1277,39 +1277,47 @@ curl https://api.useunmark.com/v1/clean \
   var tt;function toast(msg){var t=$("#toast");t.textContent=msg;t.hidden=false;clearTimeout(tt);tt=setTimeout(function(){t.hidden=true},3000)}
   function resetDate(){if(S.resetsOn){var r=new Date(S.resetsOn+"T00:00:00Z");return r.toLocaleDateString("en-GB",{day:"numeric",month:"long",timeZone:"UTC"})}var d=new Date();return new Date(d.getFullYear(),d.getMonth()+1,1).toLocaleDateString("en-GB",{day:"numeric",month:"long"})}
 
-  /* Real tools. Tools 0,1,2 (identify, visible, metadata) run on the server today; the rest are still being connected. */
-  var REAL={0:"/v1/scan",1:"/v1/visible",2:"/v1/metadata"};
-  var picker=document.createElement("input");picker.type="file";picker.accept=".png,.jpg,.jpeg,.webp,image/png,image/jpeg,image/webp";picker.hidden=true;document.body.appendChild(picker);
+  /* Real tools, by index in TOOLS. Everything else is still being connected. */
+  var REAL={0:"/v1/scan",1:"/v1/visible",2:"/v1/metadata",9:"/v1/video/scan",10:"/v1/video/visible",11:"/v1/video/metadata",16:"/v1/audio/metadata"};
+  var SCANS={0:1,9:1};
+  var MEDIA={image:{accept:".png,.jpg,.jpeg,.webp",mb:20},video:{accept:".mp4,.mov,.m4v,.webm,.mkv",mb:500},audio:{accept:".wav,.flac,.mp3,.m4a,.ogg,.opus,.aac",mb:100}};
+  function mediaOf(i){return i>=9&&i<=14?"video":i>=15&&i<=17?"audio":"image"}
+  var picker=document.createElement("input");picker.type="file";picker.hidden=true;document.body.appendChild(picker);
   var pendingIdx=1;
   picker.addEventListener("change",function(){var f=picker.files[0];picker.value="";if(f)process(pendingIdx,f)});
-  function chooseFile(idx){pendingIdx=idx;picker.click()}
+  function chooseFile(idx){pendingIdx=idx;picker.accept=MEDIA[mediaOf(idx)].accept;picker.click()}
   function comingSoon(t){
-    modal({tone:"coral",icon:"i-gem",title:t.n+" is coming soon",text:"The image tools (identify, remove visible watermarks, strip AI metadata) work right now. This one is still being connected.",
+    modal({tone:"coral",icon:"i-gem",title:t.n+" is coming soon",text:"Working now: identify and clean images, remove visible video watermarks, strip video and audio metadata. This one is still being connected.",
       actions:[{cls:"btn-primary",href:"#home",label:"Try an image tool"}]});
   }
   function paywall(r){
     var msg=errText(r);
     if(S.plan==="guest")return modal({icon:"i-user",title:"Create a free account to continue",text:msg,actions:[{cls:"btn-primary",href:"#signup",label:"Sign up free"},{cls:"btn-ghost",href:"#login",label:"I have an account"}]});
-    modal({tone:"coral",icon:"i-gem",title:S.plan==="free"?"You've used this month's free limit":"Not enough credits",text:msg+(S.resetsOn?" Your free allowance resets on "+resetDate()+".":""),actions:[{cls:"btn-premium",href:"#pricing",label:"See plans"},{cls:"btn-ghost",href:"#account",label:"See my usage"}]});
+    var notInPlan=/isn't in the free plan/.test(msg);
+    modal({tone:"coral",icon:"i-gem",title:notInPlan?"This tool needs a paid plan":S.plan==="free"?"You've used this month's free limit":"Not enough credits",text:msg+(!notInPlan&&S.plan==="free"?" Your free allowance resets on "+resetDate()+".":""),actions:[{cls:"btn-premium",href:"#pricing",label:"See plans"},{cls:"btn-ghost",href:"#account",label:"See my usage"}]});
   }
   var busy=false;
   function process(idx,file){
     var t=TOOLS[idx];
     if(busy)return toast("Still working on your last file.");
-    if(file.size>20*1024*1024)return toast("That file is over 20 MB.");
-    busy=true;toast("Working on "+file.name+"…");
+    var md=MEDIA[mediaOf(idx)];
+    if(file.size>md.mb*1024*1024)return toast("That file is over "+md.mb+" MB.");
+    busy=true;
+    if(mediaOf(idx)==="video")modal({icon:"i-video",title:"Working on your video…",text:"Every frame is checked, so this can take a minute for longer clips. Keep this tab open.",actions:[]});
+    else toast("Working on "+file.name+"…");
     var fd=new FormData();fd.append("file",file);
     fetch(REAL[idx],{method:"POST",body:fd,credentials:"same-origin"}).then(function(res){
-      if(idx===0||!res.ok)return res.text().then(function(txt){var j=null;try{j=JSON.parse(txt)}catch(e){}return {ok:res.ok,status:res.status,json:j}});
-      var removed=res.headers.get("X-Unmark-Removed");
-      return res.blob().then(function(b){return {ok:true,status:200,blob:b,removed:removed}});
+      if(SCANS[idx]||!res.ok)return res.text().then(function(txt){var j=null;try{j=JSON.parse(txt)}catch(e){}return {ok:res.ok,status:res.status,json:j}});
+      var removed=res.headers.get("X-Unmark-Removed"),charged=res.headers.get("X-Unmark-Charged");
+      return res.blob().then(function(b){return {ok:true,status:200,blob:b,removed:removed,charged:charged}});
     }).then(function(r){
-      busy=false;
-      if(r.status===402||(r.status===429&&idx===0&&S.plan==="guest"))return paywall(r),refresh();
+      busy=false;closeModal();
+      if(r.status===402||(r.status===429&&SCANS[idx]&&S.plan==="guest"))return paywall(r),refresh();
+      if(r.status===413&&mediaOf(idx)==="video"&&!/MB/.test(errText(r)))return modal({tone:"coral",icon:"i-video",title:"That clip is too long for your plan",text:errText(r)+" Longer clips: 60 s on Starter, 3 min on Pro, 10 min on Studio.",actions:[{cls:"btn-premium",href:"#pricing",label:"See plans"},{cls:"btn-ghost",href:"#home",label:"Close"}]});
       if(!r.ok)return toast(errText(r));
-      if(idx===0)return showScan(r.json,file.name),refresh();
+      if(SCANS[idx])return showScan(r.json,file.name),refresh();
       return showResult(t,file,r),refresh();
-    }).catch(function(){busy=false;toast("Can't reach the Unmark server. Is it running?")});
+    }).catch(function(){busy=false;closeModal();toast("Can't reach the Unmark server. Is it running?")});
   }
   function esc(x){return String(x).replace(/&/g,"&amp;").replace(/</g,"&lt;")}
   function showScan(j,name){
@@ -1320,9 +1328,11 @@ curl https://api.useunmark.com/v1/clean \
   }
   function showResult(t,file,r){
     var url=URL.createObjectURL(r.blob),ext=(file.name.match(/\.[a-z0-9]+$/i)||[".png"])[0];
-    var note=t.n+(r.removed&&r.removed!=="none"?" · removed: "+r.removed:(idx1(t)===1?" · no known visible mark found":""));
+    var vis=idx1(t)===1||idx1(t)===10;
+    var paid=r.charged&&r.charged!=="free"?" · "+r.charged+" credit"+(r.charged==="1"?"":"s")+" used":(r.charged==="free"?" · free":"");
+    var note=t.n+(r.removed&&r.removed!=="none"?" · removed: "+r.removed:(vis?" · no known visible mark found":""))+paid;
     S.hist.unshift({n:file.name,note:note,at:new Date().toLocaleTimeString([],{hour:"2-digit",minute:"2-digit"})});S.hist=S.hist.slice(0,6);save();
-    modal({icon:"i-check",title:"Your file is ready",text:(r.removed&&r.removed!=="none"?"Removed: "+r.removed+". ":(idx1(t)===1?"No known visible mark was found, so the image is unchanged apart from its metadata. ":""))+"The upload has already been deleted from our server.",actions:[{cls:"btn-primary",href:url,dl:"unmarked"+ext,label:"Download clean file"},{cls:"btn-ghost",href:"#home",label:"Close"}]});
+    modal({icon:"i-check",title:"Your file is ready",text:(r.removed&&r.removed!=="none"?"Removed: "+r.removed+". ":(vis?"No known visible mark was found, so the file is unchanged apart from its metadata. ":""))+(r.charged==="free"?"This used your free allowance. ":paid?paid.slice(3)+". ":"")+"The upload has already been deleted from our server.",actions:[{cls:"btn-primary",href:url,dl:"unmarked"+ext,label:"Download clean file"},{cls:"btn-ghost",href:"#home",label:"Close"}]});
   }
   function idx1(t){return TOOLS.indexOf(t)}
   function run(t){
@@ -1338,7 +1348,7 @@ curl https://api.useunmark.com/v1/clean \
   ["dragleave","drop"].forEach(function(ev){drop.addEventListener(ev,function(e){e.preventDefault();drop.classList.remove("drag")})});
   drop.addEventListener("drop",function(e){
     var f=e.dataTransfer&&e.dataTransfer.files[0];if(!f)return;
-    if(/^image\//.test(f.type))process(1,f);else comingSoon(/^video/.test(f.type)?TOOLS[10]:/^audio/.test(f.type)?TOOLS[16]:TOOLS[19]);
+    if(/^image\//.test(f.type))process(1,f);else if(/^video\//.test(f.type))process(10,f);else if(/^audio\//.test(f.type))process(16,f);else comingSoon(TOOLS[19]);
   });
 
   /* Prices and checkout */
