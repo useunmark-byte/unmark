@@ -9,6 +9,7 @@ from argon2.exceptions import VerifyMismatchError
 from fastapi import APIRouter, Depends, HTTPException, Request, Response
 from pydantic import BaseModel, EmailStr, Field
 
+from . import ratelimit
 from .db import connect
 
 router = APIRouter()
@@ -66,7 +67,8 @@ def require_user(user: dict | None = Depends(current_user)) -> dict:
 
 
 @router.post("/auth/signup", status_code=201)
-def signup(body: SignupBody, response: Response) -> dict:
+def signup(body: SignupBody, request: Request, response: Response) -> dict:
+    ratelimit.check(f"signup:{ratelimit.client_ip(request)}", 10, 3600)
     email = body.email.lower()
     with connect() as con:
         if con.execute("SELECT 1 FROM users WHERE email = ?", (email,)).fetchone():
@@ -81,8 +83,10 @@ def signup(body: SignupBody, response: Response) -> dict:
 
 
 @router.post("/auth/login")
-def login(body: Credentials, response: Response) -> dict:
+def login(body: Credentials, request: Request, response: Response) -> dict:
     email = body.email.lower()
+    ratelimit.check(f"login-ip:{ratelimit.client_ip(request)}", 30, 600)
+    ratelimit.check(f"login-email:{email}", 8, 600)
     with connect() as con:
         row = con.execute("SELECT * FROM users WHERE email = ?", (email,)).fetchone()
     # same message for unknown email and wrong password
@@ -118,7 +122,7 @@ def me(user: dict = Depends(require_user)) -> dict:
 def _guest_hash(request: Request) -> str:
     """Stable id from the guest cookie plus client IP, so clearing cookies alone isn't enough."""
     gid = request.cookies.get(GUEST_COOKIE, "")
-    ip = request.client.host if request.client else ""
+    ip = ratelimit.client_ip(request)
     return hashlib.sha256(f"{gid}|{ip}".encode()).hexdigest()
 
 

@@ -10,7 +10,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import FileResponse
 from starlette.background import BackgroundTask
 
-from . import auth, credits
+from . import apikeys, auth, credits, ratelimit
 from .db import init_db
 
 MAX_BYTES = 20 * 1024 * 1024  # 20 MB per image
@@ -20,6 +20,7 @@ app = FastAPI(title="Unmark API", version="0.1.0")
 init_db()
 app.include_router(auth.router)
 app.include_router(credits.router)
+app.include_router(apikeys.router)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=["http://localhost:8000", "http://127.0.0.1:8000", "http://localhost:5500"],
@@ -57,9 +58,12 @@ def health() -> dict[str, str]:
 
 
 @app.post("/v1/scan")
-def scan(file: UploadFile = File(...)) -> dict:
+def scan(request: Request, file: UploadFile = File(...)) -> dict:
     """Report what AI marks an image carries. Does not modify or keep the file."""
     from remove_ai_watermarks import identify
+
+    if apikeys.resolve_user(request) is None:  # key calls are limited per key inside resolve_user
+        ratelimit.check(f"scan-ip:{ratelimit.client_ip(request)}", 20, 60)
 
     workdir = Path(tempfile.mkdtemp(prefix="unmark-"))
     try:
@@ -77,7 +81,7 @@ def scan(file: UploadFile = File(...)) -> dict:
 
 
 def _charge(request: Request, kind: str, op: str) -> credits.Charge:
-    user = auth.current_user(request)
+    user = apikeys.resolve_user(request)
     if user is None:
         return credits.charge_guest(request)
     return credits.charge_user(user["id"], kind, credits.COSTS[op])

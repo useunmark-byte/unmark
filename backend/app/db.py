@@ -38,6 +38,16 @@ CREATE TABLE IF NOT EXISTS credit_log (
     reason TEXT NOT NULL,
     created_at TEXT NOT NULL DEFAULT (datetime('now'))
 );
+CREATE TABLE IF NOT EXISTS api_keys (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    name TEXT NOT NULL,
+    prefix TEXT NOT NULL,                 -- first characters, safe to display
+    key_hash TEXT NOT NULL UNIQUE,        -- sha256 of the full key; the key itself is never stored
+    created_at TEXT NOT NULL DEFAULT (datetime('now')),
+    last_used_at TEXT,
+    revoked_at TEXT
+);
 CREATE TABLE IF NOT EXISTS guests (
     guest_hash TEXT PRIMARY KEY,
     used_at TEXT NOT NULL DEFAULT (datetime('now'))
